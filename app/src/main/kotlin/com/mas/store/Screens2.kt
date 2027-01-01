@@ -180,8 +180,8 @@ fun AppDetailScreen(appId: String, onBack: () -> Unit, onOpenUpdates: () -> Unit
                         contentDescription = app.name,
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
-                            .width(s(150f))
-                            .height(s(272f))
+                            .width(s(128f))
+                            .height(s(200f))
                             .clip(RoundedCornerShape(s(14f)))
                             .border(s(1f), Color(0x33FFE8C8), RoundedCornerShape(s(14f)))
                             .clickable { viewer = shots[i] }
