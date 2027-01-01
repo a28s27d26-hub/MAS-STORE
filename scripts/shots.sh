@@ -12,6 +12,7 @@ adb shell settings put global window_animation_scale 0 >/dev/null 2>&1 || true
 adb shell settings put global transition_animation_scale 0 >/dev/null 2>&1 || true
 adb shell settings put global animator_duration_scale 0 >/dev/null 2>&1 || true
 adb shell settings put global heads_up_notifications_enabled 0 >/dev/null 2>&1 || true
+adb shell settings put global hide_error_dialogs 1 >/dev/null 2>&1 || true
 adb shell wm dismiss-keyguard >/dev/null 2>&1 || true
 sleep 12
 adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true
@@ -38,6 +39,9 @@ sleep 2
 adb shell am start -n com.mas.store/.MainActivity --es open detail --es app "$APP_ID" >/dev/null 2>&1
 sleep 6
 shot 03-app-detail
+adb shell input tap 540 2190 >/dev/null 2>&1
+sleep 10
+shot 03b-download-running
 adb shell input swipe 540 1900 540 800 400 >/dev/null 2>&1
 sleep 3
 shot 04-app-detail-scroll
