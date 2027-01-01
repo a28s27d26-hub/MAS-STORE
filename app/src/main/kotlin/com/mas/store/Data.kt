@@ -121,7 +121,7 @@ data class App(
             versionCode = j.optInt("version_code", 1),
             apkUrl = j.optString("apk_url"),
             apkSize = j.optLong("apk_size", 0L),
-            minAndroid = j.optString("min_android", "أندرويد ٧+"),
+            minAndroid = j.optString("min_android", "أندرويد ٧ أو أحدث"),
             changelog = j.optString("changelog"),
             rating = j.optDouble("rating", 0.0),
             downloads = j.optInt("downloads", 0),

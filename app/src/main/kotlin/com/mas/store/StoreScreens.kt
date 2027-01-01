@@ -120,7 +120,7 @@ fun StoreApp(route: androidx.compose.runtime.MutableState<Route>) {
                     else -> AccountScreen(onUpdates = { updatesOnly = true })
                 }
             }
-            Box(Modifier.navigationBarsPadding()) {
+            if (detail == null && !notifs && !updatesOnly) Box(Modifier.navigationBarsPadding()) {
                 BottomBar(
                     items = listOf(
                         Triple("home", "المتجر", "المتجر"),

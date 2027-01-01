@@ -184,7 +184,7 @@ fun AppDetailScreen(appId: String, onBack: () -> Unit, onOpenUpdates: () -> Unit
             installedCode != null -> "فتح " + app.name
             else -> "تحميل من برونز"
         }
-        Column(Modifier.fillMaxWidth().padding(horizontal = s(16f)).padding(bottom = s(12f))) {
+        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = s(16f)).padding(bottom = s(12f))) {
             if (state == "downloading" && dl != null) {
                 ProgressBar(dl.progress, Modifier.padding(bottom = s(8f)))
             }

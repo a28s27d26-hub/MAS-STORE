@@ -69,10 +69,10 @@ TOKEN=$(curl -sS -X POST "$SUPABASE_URL/rest/v1/rpc/admin_login" \
   -H "apikey: $SUPABASE_ANON" -H "Authorization: Bearer $SUPABASE_ANON" -H "Content-Type: application/json" \
   -d "{\"p_key\":\"$ADMIN_KEY\"}" | tr -d '"')
 echo "admin token length: ${#TOKEN}"
-adb shell am start -n com.mas.store.admin/.MainActivity --es admin_token "$TOKEN" >/dev/null 2>&1
+adb shell am start -n com.mas.store.admin/com.mas.store.MainActivity --es admin_token "$TOKEN" >/dev/null 2>&1
 sleep 9
 shot 11-admin-home
-adb shell am start -n com.mas.store.admin/.MainActivity --es admin_token "$TOKEN" --es open apps >/dev/null 2>&1
+adb shell am start -n com.mas.store.admin/com.mas.store.MainActivity --es admin_token "$TOKEN" --es open apps >/dev/null 2>&1
 sleep 5
 shot 12-admin-apps
 ls -l shots

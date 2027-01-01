@@ -402,7 +402,7 @@ fun AdminEdit(appId: String?, onDone: () -> Unit) {
     var apkUrl by remember { mutableStateOf(existing?.apkUrl ?: "") }
     var apkSize by remember { mutableStateOf(existing?.apkSize ?: 0L) }
     var iconUrl by remember { mutableStateOf(existing?.iconUrl ?: "") }
-    var minAndroid by remember { mutableStateOf(existing?.minAndroid ?: "أندرويد ٧+") }
+    var minAndroid by remember { mutableStateOf(existing?.minAndroid ?: "أندرويد ٧ أو أحدث") }
     var published by remember { mutableStateOf(existing?.published ?: true) }
     var featured by remember { mutableStateOf(existing?.featured ?: false) }
     var busy by remember { mutableStateOf(false) }

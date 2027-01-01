@@ -13,7 +13,7 @@ create table if not exists apps (
   version_code int default 1,
   apk_url text default '',
   apk_size bigint default 0,
-  min_android text default 'أندرويد ٧+',
+  min_android text default 'أندرويد ٧ أو أحدث',
   changelog text default '',
   rating numeric default 5.0,
   downloads int default 0,
@@ -164,7 +164,7 @@ begin
             coalesce(p_app->>'category', 'أدوات'), coalesce(p_app->>'description', ''),
             coalesce(p_app->>'icon_url', ''), coalesce(p_app->>'version_name', '1.0'),
             coalesce((p_app->>'version_code')::int, 1), coalesce(p_app->>'apk_url', ''),
-            coalesce((p_app->>'apk_size')::bigint, 0), coalesce(p_app->>'min_android', 'أندرويد ٧+'),
+            coalesce((p_app->>'apk_size')::bigint, 0), coalesce(p_app->>'min_android', 'أندرويد ٧ أو أحدث'),
             coalesce(p_app->>'changelog', ''), coalesce((p_app->>'published')::boolean, true),
             coalesce((p_app->>'featured')::boolean, false))
     on conflict (package_name) do update set
