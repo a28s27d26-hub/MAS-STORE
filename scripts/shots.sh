@@ -20,8 +20,9 @@ sleep 2
 
 adb install -r dist/debug/MAS-STORE-debug.apk
 adb install -r dist/debug/MAS-ADMIN-debug.apk
-adb shell pm grant com.mas.store android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
-adb shell pm grant com.mas.store.admin android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
+echo "grant store: $(adb shell pm grant com.mas.store android.permission.POST_NOTIFICATIONS 2>&1)"
+echo "grant admin: $(adb shell pm grant com.mas.store.admin android.permission.POST_NOTIFICATIONS 2>&1)"
+echo "notif enabled: $(adb shell dumpsys notification --noredact | grep -m1 'com.mas.store' || echo none)"
 
 APP_ID=$(curl -sS "$SUPABASE_URL/rest/v1/apps?select=id&published=eq.true&limit=1" \
   -H "apikey: $SUPABASE_ANON" -H "Authorization: Bearer $SUPABASE_ANON" | python3 -c "import json,sys;d=json.load(sys.stdin);print(d[0]['id'] if d else '')")
@@ -78,10 +79,13 @@ sleep 5
 shot 12-admin-apps
 
 # real update notification: install an older build of al-salah, let the store notice it
-curl -sSL -o /tmp/al-salah-old.apk "https://github.com/mas2026zoom-dotcom/-/releases/download/v3.2.4/al-salah-3.2.4.apk" || true
-adb install -r /tmp/al-salah-old.apk || true
+curl -sSL -o /tmp/al-salah-old.apk "https://github.com/mas2026zoom-dotcom/-/releases/download/v3.2.4/al-salah-3.2.4.apk"
+echo "old apk bytes: $(stat -c%s /tmp/al-salah-old.apk)"
+echo "install old: $(adb install -r /tmp/al-salah-old.apk 2>&1 | tail -2)"
+echo "installed code: $(adb shell dumpsys package com.mas.alsalah | grep -m1 versionCode)"
 adb shell am start -n com.mas.store/.MainActivity --es open home >/dev/null 2>&1
 sleep 18
+echo "notif dump: $(adb shell dumpsys notification --noredact | grep -c 'com.mas.store')"
 adb shell cmd statusbar expand-notifications >/dev/null 2>&1 || true
 sleep 4
 shot 13-update-notification

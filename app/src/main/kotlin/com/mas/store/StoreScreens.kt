@@ -44,6 +44,13 @@ fun AppIcon(app: App, size: Float, radius: Float, font: Float) {
     }
 }
 
+fun appsCount(n: Int): String = when {
+    n == 1 -> "تطبيق واحد"
+    n == 2 -> "تطبيقان"
+    n <= 10 -> ar(n) + " تطبيقات"
+    else -> ar(n) + " تطبيقًا"
+}
+
 fun ratingLabel(a: App): String = if (a.rating <= 0.0) "جديد" else "★ " + a.ratingText
 
 fun monthAr(iso: String): String {
@@ -284,7 +291,7 @@ fun StoreHome(
 
         val selected = apps.filter { it.id != featured?.id }.take(3)
         if (selected.isNotEmpty()) {
-            SectionTitle("مختارة", ar(selected.size) + " تطبيقات")
+            SectionTitle("مختارة", appsCount(selected.size))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(s(10f))) {
                 selected.forEach { a ->
                     Tile(a, Modifier.weight(1f)) { onOpen(a.id) }
@@ -292,7 +299,7 @@ fun StoreHome(
             }
         }
         Spacer(Modifier.height(s(2f)))
-        SectionTitle("كل التطبيقات", ar(apps.size) + " تطبيقات")
+        SectionTitle("كل التطبيقات", appsCount(apps.size))
         Column {
             apps.forEach { a ->
                 AppRow(a) { onOpen(a.id) }

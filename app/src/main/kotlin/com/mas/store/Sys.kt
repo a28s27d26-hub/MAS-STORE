@@ -161,6 +161,11 @@ object Notify {
         return PendingIntent.getActivity(c, open.hashCode(), i, flags)
     }
 
+    fun canPost(c: Context): Boolean {
+        val nm = c.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        return if (Build.VERSION.SDK_INT >= 24) nm.areNotificationsEnabled() else true
+    }
+
     private fun post(c: Context, id: Int, title: String, body: String, open: String) {
         val nm = c.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(c, CHANNEL) else @Suppress("DEPRECATION") Notification.Builder(c)
