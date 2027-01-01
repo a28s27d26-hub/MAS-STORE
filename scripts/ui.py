@@ -7,7 +7,11 @@ BASE = "https://swilkkirhaaxbzckoeql.supabase.co/storage/v1/object/public/store/
 
 
 def adb(*a):
-    return subprocess.run(["adb"] + list(a), capture_output=True, text=True).stdout
+    try:
+        return subprocess.run(["timeout", "20", "adb"] + list(a), capture_output=True, text=True, timeout=30).stdout
+    except subprocess.TimeoutExpired:
+        print("adb timeout:", a)
+        return ""
 
 
 def dump():
@@ -54,7 +58,10 @@ def tap(n):
 
 def shot(name):
     with open("shots/%s.png" % name, "wb") as f:
-        subprocess.run(["adb", "exec-out", "screencap", "-p"], stdout=f)
+        try:
+            subprocess.run(["timeout", "30", "adb", "exec-out", "screencap", "-p"], stdout=f, timeout=40)
+        except subprocess.TimeoutExpired:
+            print("screencap timeout:", name)
 
 
 def screen():

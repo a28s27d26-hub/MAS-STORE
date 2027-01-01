@@ -45,12 +45,12 @@ sleep 6
 shot 03-app-detail
 # scroll to the screenshots row, capture it, then the full-screen viewer and its close
 for i in 1 2 3 4 5 6 7; do
-  if python3 scripts/ui.py find "shot1"; then break; fi
+  if timeout 60 python3 scripts/ui.py find "shot1"; then break; fi
   adb shell input swipe 540 1800 540 1100 300 >/dev/null 2>&1
   sleep 2
 done
 shot 03a-app-shots
-python3 scripts/ui.py tap "shot1" || true
+timeout 60 python3 scripts/ui.py tap "shot1" || true
 sleep 3
 shot 03c-viewer
 adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true
@@ -120,33 +120,33 @@ cap_alsalah() {
 cap_masareef() {
   adb shell monkey -p com.instinct.bitaqat -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
   sleep 9
-  python3 scripts/ui.py field "Mohamed" || true
+  timeout 60 python3 scripts/ui.py field "Mohamed" || true
   sleep 1
-  python3 scripts/ui.py tap "التالي" || true
+  timeout 60 python3 scripts/ui.py tap "التالي" || true
   sleep 3
-  python3 scripts/ui.py field "8000" || true
+  timeout 60 python3 scripts/ui.py field "8000" || true
   sleep 1
-  python3 scripts/ui.py tap "التالي" || true
+  timeout 60 python3 scripts/ui.py tap "التالي" || true
   sleep 3
-  for i in 1 2 3; do python3 scripts/ui.py tap "التالي" || true; sleep 3; done
+  for i in 1 2 3; do timeout 60 python3 scripts/ui.py tap "التالي" || true; sleep 3; done
   sleep 2
   shot app-masareef-1
-  python3 scripts/ui.py tabs masareef || true
+  timeout 60 python3 scripts/ui.py tabs masareef || true
   adb shell am force-stop com.instinct.bitaqat >/dev/null 2>&1 || true
 }
 
 cap_horror() {
   adb shell monkey -p com.mohamed.horrorhouse -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
   sleep 12
-  python3 scripts/ui.py tap "Got it" || true
+  adb shell input tap 1560 533 >/dev/null 2>&1
   sleep 4
-  python3 scripts/ui.py tap "إبدأ اللعب" || true
-  sleep 8
+  adb shell input tap 1360 728 >/dev/null 2>&1
+  sleep 10
   shot app-horror-1
   n=2
   while [ $n -le 5 ]; do
     adb shell input tap 1200 700 >/dev/null 2>&1
-    sleep 7
+    sleep 8
     shot "app-horror-$n"
     n=$((n+1))
   done
