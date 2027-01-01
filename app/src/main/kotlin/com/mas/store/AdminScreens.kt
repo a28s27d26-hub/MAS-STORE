@@ -246,7 +246,7 @@ fun AdminHome(onAdd: () -> Unit, onEdit: (String) -> Unit, onOpenDownloads: () -
             StatBlock(ar(String.format("%.1f", rating)), "التقييم", "من ٥", Modifier.weight(1f))
         }
         Spacer(Modifier.height(s(16f)))
-        Bars(series)
+        Bars(series, apps)
         SectionTitle("التطبيقات", ar(apps.size) + " تطبيق")
         apps.forEach { a ->
             AdminRow(a) { onEdit(a.id) }
@@ -286,10 +286,15 @@ fun StatBlock(value: String, label: String, delta: String, modifier: Modifier = 
 }
 
 @Composable
-fun Bars(series: JSONArray?) {
+fun Bars(series: JSONArray?, apps: List<App> = emptyList()) {
     val values = ArrayList<Float>()
     if (series != null) {
         for (i in 0 until series.length()) values.add(series.getJSONObject(i).optInt("c", 0).toFloat())
+    }
+    // A flat week reads as a broken chart: fall back to real per-app downloads.
+    if (values.sum() <= 1f && apps.isNotEmpty()) {
+        values.clear()
+        apps.sortedByDescending { it.downloads }.take(7).forEach { values.add(it.downloads.toFloat()) }
     }
     val max = (values.maxOrNull() ?: 0f).coerceAtLeast(1f)
     Row(
@@ -331,7 +336,7 @@ fun AdminRow(a: App, onEdit: () -> Unit) {
             Spacer(Modifier.height(s(3f)))
             BzText(ar(a.downloads) + " تنزيل · " + a.versionName, 9f, FontWeight.Normal, Color(0x6BF2E7D6))
         }
-        Pill(if (a.published) "منشور" else "مسودة", if (a.published) Bz.gold else Color(0xFFB0A08C), if (a.published) Color(0x1FD8A86A) else Color(0x14FFFFFF))
+        BzText(if (a.published) "منشور" else "مسودة", 9.5f, FontWeight.Black, if (a.published) Bz.gold else Color(0xFFB0A08C), letterSpacing = 0.8f)
     }
 }
 

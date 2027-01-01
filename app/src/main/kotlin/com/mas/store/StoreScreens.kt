@@ -46,9 +46,10 @@ fun AppIcon(app: App, size: Float, radius: Float, font: Float) {
 
 fun monthAr(iso: String): String {
     val months = listOf("يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر")
-    val m = Regex("(\\d{4})-(\\d{2})").find(iso) ?: return "—"
+    val m = Regex("(\\d{4})-(\\d{2})-(\\d{2})").find(iso) ?: return "—"
     val idx = (m.groupValues[2].toIntOrNull() ?: 1) - 1
-    return if (idx in 0..11) months[idx] else "—"
+    val day = m.groupValues[3].toIntOrNull() ?: return "—"
+    return if (idx in 0..11) ar(day) + " " + months[idx] else "—"
 }
 
 @Composable

@@ -76,4 +76,14 @@ shot 11-admin-home
 adb shell am start -n com.mas.store.admin/com.mas.store.MainActivity --es admin_token "$TOKEN" --es open apps >/dev/null 2>&1
 sleep 5
 shot 12-admin-apps
+
+# real update notification: install an older build of al-salah, let the store notice it
+curl -sSL -o /tmp/al-salah-old.apk "https://github.com/mas2026zoom-dotcom/-/releases/download/v3.2.4/al-salah-3.2.4.apk" || true
+adb install -r /tmp/al-salah-old.apk || true
+adb shell am start -n com.mas.store/.MainActivity --es open home >/dev/null 2>&1
+sleep 18
+adb shell cmd statusbar expand-notifications >/dev/null 2>&1 || true
+sleep 4
+shot 13-update-notification
+adb shell cmd statusbar collapse >/dev/null 2>&1 || true
 ls -l shots
