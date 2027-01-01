@@ -159,7 +159,7 @@ fun AdminLogin(onDone: (String) -> Unit) {
         Spacer(Modifier.height(s(18f)))
         BzText("MAS ADMIN", 22f, FontWeight.Black, Bz.text, letterSpacing = -0.6f)
         Spacer(Modifier.height(s(6f)))
-        BzText("لوحة تحكم ماس ستور", 11f, FontWeight.Normal, Color(0x80F2E7D6))
+        BzText("لوحة تحكم ماس ستور", 11f, FontWeight.Normal, Color(0xFFD9C8AF))
         Spacer(Modifier.height(s(26f)))
         Field("مفتاح الدخول", key, { key = it })
         Spacer(Modifier.height(s(12f)))
@@ -188,7 +188,7 @@ fun AdminLogin(onDone: (String) -> Unit) {
         }
         BzText(
             "أول مرة؟ اكتب مفتاحًا من عندك (٦ حروف على الأقل) واضغط إنشاء مفتاح، وهو اللي هتفتح بيه بعد كده.",
-            9.5f, FontWeight.Normal, Color(0x73F2E7D6), align = TextAlign.Center, maxLines = 4, lineHeight = 15f,
+            9.5f, FontWeight.Normal, Color(0xFFCBB89E), align = TextAlign.Center, maxLines = 4, lineHeight = 15f,
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(Modifier.height(s(10f)))
@@ -237,7 +237,7 @@ fun AdminHome(onAdd: () -> Unit, onEdit: (String) -> Unit, onOpenDownloads: () -
                 BzText("ماس ستور", 25f, FontWeight.Black, Bz.text, letterSpacing = -1f)
             }
             Spacer(Modifier.weight(1f))
-            BzText(todayAr(), 9f, FontWeight.Black, Color(0x66F2E7D6), letterSpacing = 2.8f)
+            BzText(todayAr(), 9f, FontWeight.Black, Color(0xFFB9A489), letterSpacing = 2.8f)
         }
         Spacer(Modifier.height(s(16f)))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(s(9f))) {
@@ -278,7 +278,7 @@ fun StatBlock(value: String, label: String, delta: String, modifier: Modifier = 
         Column {
             BzText(value, 17f, FontWeight.Black, Bz.text, letterSpacing = -0.7f)
             Spacer(Modifier.height(s(6f)))
-            BzText(label, 8f, FontWeight.Black, Color(0x70F2E7D6), letterSpacing = 1.4f)
+            BzText(label, 8f, FontWeight.Black, Color(0xFFB9A489), letterSpacing = 1.4f)
             Spacer(Modifier.height(s(5f)))
             BzText(delta, 8f, FontWeight.Black, Bz.gold)
         }
@@ -330,7 +330,7 @@ fun AdminRow(a: App, onEdit: () -> Unit) {
         Column(Modifier.weight(1f)) {
             BzText(a.name, 12.5f, FontWeight.Bold, Bz.text)
             Spacer(Modifier.height(s(3f)))
-            BzText(ar(a.downloads) + " تنزيل · " + a.versionName, 9f, FontWeight.Normal, Color(0x6BF2E7D6))
+            BzText(ar(a.downloads) + " تنزيل · " + a.versionName, 9f, FontWeight.Normal, Color(0xFFD9C8AF))
         }
         BzText(if (a.published) "منشور" else "مسودة", 9.5f, FontWeight.Black, if (a.published) Bz.gold else Color(0xFFB0A08C), letterSpacing = 0.8f)
     }
@@ -637,11 +637,11 @@ fun AdminDevs() {
         }
         BzText(
             "كل اللي يسجّل اهتمامه في قسم المطورين هيوصلك هنا.",
-            10.5f, FontWeight.Normal, Color(0x73F2E7D6), lineHeight = 17f, maxLines = 3
+            10.5f, FontWeight.Normal, Color(0xFFCBB89E), lineHeight = 17f, maxLines = 3
         )
         Spacer(Modifier.height(s(14f)))
         if (Admin.devs.isEmpty()) {
-            BzText("لا توجد طلبات بعد", 11.5f, FontWeight.Bold, Color(0x66F2E7D6))
+            BzText("لا توجد طلبات بعد", 11.5f, FontWeight.Bold, Color(0xFFB9A489))
         }
         Admin.devs.forEach { d ->
             Glass(Modifier.fillMaxWidth().padding(bottom = s(8f)), radius = 16f) {
@@ -650,7 +650,7 @@ fun AdminDevs() {
                     Spacer(Modifier.height(s(4f)))
                     BzText(d.second, 9.5f, FontWeight.Normal, Bz.gold)
                     Spacer(Modifier.height(s(4f)))
-                    BzText(d.third, 9.5f, FontWeight.Normal, Color(0x80F2E7D6), maxLines = 3, lineHeight = 15f)
+                    BzText(d.third, 9.5f, FontWeight.Normal, Color(0xFFD9C8AF), maxLines = 3, lineHeight = 15f)
                 }
             }
         }
@@ -673,7 +673,7 @@ fun AdminAccount(onLogout: () -> Unit) {
                 Column {
                     BzText("MAS ADMIN", 14f, FontWeight.Black, Bz.text)
                     Spacer(Modifier.height(s(3f)))
-                    BzText("الإصدار " + Cfg.VERSION + " · برونز", 9.5f, FontWeight.Normal, Color(0x73F2E7D6))
+                    BzText("الإصدار " + Cfg.VERSION + " · برونز", 9.5f, FontWeight.Normal, Color(0xFFCBB89E))
                 }
             }
         }

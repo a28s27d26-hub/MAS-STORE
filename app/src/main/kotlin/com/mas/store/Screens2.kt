@@ -36,7 +36,7 @@ fun Tile(a: App, modifier: Modifier = Modifier, onClick: () -> Unit) {
             Spacer(Modifier.weight(1f))
             BzText(a.name, 11.5f, FontWeight.Black, Bz.text)
             Spacer(Modifier.height(s(3f)))
-            BzText(ratingLabel(a) + " · " + a.category, 8.5f, FontWeight.Normal, Color(0x73F2E7D6))
+            BzText(ratingLabel(a) + " · " + a.category, 8.5f, FontWeight.Normal, Color(0xFFCBB89E))
         }
     }
 }
@@ -47,11 +47,11 @@ fun BackRow(title: String, subtitle: String, onBack: () -> Unit) {
         Modifier.fillMaxWidth().height(s(38f)).clickable(onClick = onBack),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        BzIcon("chevleft", 12f, Color(0x8CF2E7D6))
+        BzIcon("chevleft", 12f, Color(0xFFD9C8AF))
         Spacer(Modifier.width(s(6f)))
-        BzText(title, 9f, FontWeight.Bold, Color(0x6BF2E7D6), letterSpacing = 2.2f)
+        BzText(title, 9f, FontWeight.Bold, Color(0xFFD9C8AF), letterSpacing = 2.2f)
         Spacer(Modifier.weight(1f))
-        BzText(subtitle, 9f, FontWeight.Bold, Color(0x6BF2E7D6), letterSpacing = 2.2f)
+        BzText(subtitle, 9f, FontWeight.Bold, Color(0xFFD9C8AF), letterSpacing = 2.2f)
     }
 }
 
@@ -73,6 +73,8 @@ fun AppDetailScreen(appId: String, onBack: () -> Unit, onOpenUpdates: () -> Unit
     }
     val installedCode = Store.installedCode(app.pkg)
     val dl = Downloads.map[app.id]
+    var viewer by remember { mutableStateOf<String?>(null) }
+    val shots = app.screenshots
     Column(
         Modifier
             .fillMaxSize()
@@ -108,8 +110,18 @@ fun AppDetailScreen(appId: String, onBack: () -> Unit, onOpenUpdates: () -> Unit
                     center = Offset(size.width / 2f, size.height * 0.28f)
                 )
             }
-            Box(Modifier.align(Alignment.TopCenter).padding(top = s(96f))) {
+            Column(Modifier.align(Alignment.TopCenter).padding(top = s(90f)), horizontalAlignment = Alignment.CenterHorizontally) {
                 AppIcon(app, 96f, 26f, 34f)
+                Spacer(Modifier.height(s(8f)))
+                Box(
+                    Modifier
+                        .clip(RoundedCornerShape(s(20f)))
+                        .background(Color(0x990B0703))
+                        .border(s(1f), Color(0x4DD8A86A), RoundedCornerShape(s(20f)))
+                        .padding(horizontal = s(10f), vertical = s(4f))
+                ) {
+                    BzText(shortSize(app.apkSize), 9f, FontWeight.Black, Bz.cream)
+                }
             }
             Box(
                 Modifier
@@ -125,7 +137,7 @@ fun AppDetailScreen(appId: String, onBack: () -> Unit, onOpenUpdates: () -> Unit
         Spacer(Modifier.height(s(6f)))
         BzText(
             app.developer + " · " + ratingLabel(app) + " · " + shortSize(app.apkSize),
-            10.5f, FontWeight.Normal, Color(0x73F2E7D6),
+            10.5f, FontWeight.Normal, Color(0xFFCBB89E),
             align = TextAlign.Center, modifier = Modifier.fillMaxWidth()
         )
 
@@ -142,14 +154,36 @@ fun AppDetailScreen(appId: String, onBack: () -> Unit, onOpenUpdates: () -> Unit
 
         if (app.description.isNotBlank()) {
             Spacer(Modifier.height(s(14f)))
-            BzText(app.description, 11f, FontWeight.Normal, Color(0x85F2E7D6), lineHeight = 19.8f, maxLines = 8)
+            BzText(app.description, 11f, FontWeight.Normal, Color(0xFFE6D7C0), lineHeight = 19.8f, maxLines = 8)
         }
 
         if (app.changelog.isNotBlank()) {
             SectionTitle("جديد في " + app.versionName)
             Glass(Modifier.fillMaxWidth(), radius = 14f) {
                 Box(Modifier.padding(s(12f))) {
-                    BzText(app.changelog, 10f, FontWeight.Normal, Color(0x80F2E7D6), lineHeight = 17f, maxLines = 6)
+                    BzText(app.changelog, 10f, FontWeight.Normal, Color(0xFFD9C8AF), lineHeight = 17f, maxLines = 6)
+                }
+            }
+        }
+
+        if (shots.isNotEmpty()) {
+            SectionTitle("صور التطبيق", ar(shots.size) + " صور")
+            androidx.compose.foundation.lazy.LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(s(8f)),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                items(shots.size) { i ->
+                    coil.compose.AsyncImage(
+                        model = shots[i],
+                        contentDescription = app.name,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .width(s(150f))
+                            .height(s(272f))
+                            .clip(RoundedCornerShape(s(14f)))
+                            .border(s(1f), Color(0x33FFE8C8), RoundedCornerShape(s(14f)))
+                            .clickable { viewer = shots[i] }
+                    )
                 }
             }
         }
@@ -158,7 +192,7 @@ fun AppDetailScreen(appId: String, onBack: () -> Unit, onOpenUpdates: () -> Unit
         if (reviews.isEmpty()) {
             Glass(Modifier.fillMaxWidth(), radius = 14f) {
                 Box(Modifier.padding(s(13f))) {
-                    BzText("أول تقييم لتطبيق " + app.name + " هيظهر هنا.", 10f, FontWeight.Normal, Color(0x80F2E7D6), lineHeight = 16f, maxLines = 2)
+                    BzText("أول تقييم لتطبيق " + app.name + " هيظهر هنا.", 10f, FontWeight.Normal, Color(0xFFD9C8AF), lineHeight = 16f, maxLines = 2)
                 }
             }
         }
@@ -172,12 +206,43 @@ fun AppDetailScreen(appId: String, onBack: () -> Unit, onOpenUpdates: () -> Unit
                             BzText("★★★★★", 9f, FontWeight.Bold, Bz.gold)
                         }
                         Spacer(Modifier.height(s(5f)))
-                        BzText(r.body, 10f, FontWeight.Normal, Color(0x80F2E7D6), lineHeight = 16f, maxLines = 3)
+                        BzText(r.body, 10f, FontWeight.Normal, Color(0xFFD9C8AF), lineHeight = 16f, maxLines = 3)
                     }
                 }
             }
         }
         Spacer(Modifier.height(s(90f)))
+    }
+
+    // full-screen screenshot viewer
+    if (viewer != null) {
+        BackHandler { viewer = null }
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(Color(0xF20A0704))
+                .clickable(indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }) { viewer = null }
+        ) {
+            coil.compose.AsyncImage(
+                model = viewer,
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.fillMaxSize().padding(s(12f))
+            )
+            Box(
+                Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(s(14f))
+                    .size(s(38f))
+                    .clip(androidx.compose.foundation.shape.CircleShape)
+                    .background(Color(0xCC1A1208))
+                    .border(s(1f), Color(0x66D8A86A), androidx.compose.foundation.shape.CircleShape)
+                    .clickable { viewer = null },
+                contentAlignment = Alignment.Center
+            ) {
+                BzIcon("close", 16f, Bz.text)
+            }
+        }
     }
 
     // install bar pinned at the bottom
@@ -187,9 +252,9 @@ fun AppDetailScreen(appId: String, onBack: () -> Unit, onOpenUpdates: () -> Unit
             state == "downloading" -> "جاري التحميل · " + ar(((dl?.progress ?: 0f) * 100).toInt()) + "٪"
             state == "installing" -> "جاري التثبيت…"
             state == "error" -> "تعذر التحميل — حاول مرة أخرى"
-            installedCode != null && installedCode < app.versionCode -> "تحديث " + app.name
-            installedCode != null -> "فتح " + app.name
-            else -> "تحميل من برونز"
+            installedCode != null && installedCode < app.versionCode -> "تحديث"
+            installedCode != null -> "فتح"
+            else -> "تثبيت"
         }
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = s(16f)).padding(bottom = s(12f))) {
             if (state == "downloading" && dl != null) {
@@ -229,7 +294,7 @@ fun Cell(k: String, v: String, modifier: Modifier = Modifier) {
             .padding(s(12f))
     ) {
         Column {
-            BzText(k, 8f, FontWeight.Black, Color(0x6BF2E7D6), letterSpacing = 1.8f)
+            BzText(k, 8f, FontWeight.Black, Color(0xFFD9C8AF), letterSpacing = 1.8f)
             Spacer(Modifier.height(s(5f)))
             BzText(v, 13f, FontWeight.Black, Bz.text)
         }
@@ -250,10 +315,10 @@ fun SearchScreen(onOpen: (String) -> Unit) {
         }
         Glass(Modifier.fillMaxWidth().height(s(46f)), radius = 14f) {
             Row(Modifier.fillMaxSize().padding(horizontal = s(14f)), verticalAlignment = Alignment.CenterVertically) {
-                BzIcon("search", 16f, Color(0x80F2E7D6))
+                BzIcon("search", 16f, Color(0xFFD9C8AF))
                 Spacer(Modifier.width(s(10f)))
                 Box(Modifier.weight(1f)) {
-                    if (q.isEmpty()) BzText("ابحث عن تطبيق أو لعبة", 11.5f, FontWeight.Normal, Color(0x59F2E7D6))
+                    if (q.isEmpty()) BzText("ابحث عن تطبيق أو لعبة", 11.5f, FontWeight.Normal, Color(0xFFB9A489))
                     BasicTextField(
                         value = q,
                         onValueChange = { q = it },
@@ -267,7 +332,7 @@ fun SearchScreen(onOpen: (String) -> Unit) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
             if (res.isEmpty()) {
                 Spacer(Modifier.height(s(40f)))
-                BzText("لا يوجد تطبيق بهذا الاسم", 12f, FontWeight.Bold, Color(0x80F2E7D6), align = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                BzText("لا يوجد تطبيق بهذا الاسم", 12f, FontWeight.Bold, Color(0xFFD9C8AF), align = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             }
             res.forEach { a -> AppRow(a) { onOpen(a.id) } }
             Spacer(Modifier.height(s(20f)))
@@ -311,7 +376,7 @@ fun DownloadsScreen(onOpen: (String) -> Unit, onOpenApp: (String) -> Unit) {
         SectionTitle("المثبتة", ar(installedApps.size))
         if (installedApps.isEmpty()) {
             Spacer(Modifier.height(s(16f)))
-            BzText("لا يوجد تطبيق مثبّت بعد", 11.5f, FontWeight.Normal, Color(0x73F2E7D6))
+            BzText("لا يوجد تطبيق مثبّت بعد", 11.5f, FontWeight.Normal, Color(0xFFCBB89E))
         }
         installedApps.forEach { a ->
             Row(
@@ -323,7 +388,7 @@ fun DownloadsScreen(onOpen: (String) -> Unit, onOpenApp: (String) -> Unit) {
                 Column(Modifier.weight(1f)) {
                     BzText(a.name, 12.5f, FontWeight.Bold, Bz.text)
                     Spacer(Modifier.height(s(3f)))
-                    BzText("مثبّت · " + a.versionName, 9f, FontWeight.Normal, Color(0x6BF2E7D6))
+                    BzText("مثبّت · " + a.versionName, 9f, FontWeight.Normal, Color(0xFFD9C8AF))
                 }
                 BzText("فتح", 9.5f, FontWeight.Black, Bz.gold, letterSpacing = 0.8f)
             }
@@ -368,7 +433,7 @@ fun UpdatesScreen(onOpen: (String) -> Unit, onBack: () -> Unit) {
                     Column(Modifier.weight(1f)) {
                         BzText(a.name, 12.5f, FontWeight.Bold, Bz.text)
                         Spacer(Modifier.height(s(3f)))
-                        BzText("الإصدار " + a.versionName + " · " + shortSize(a.apkSize), 9f, FontWeight.Normal, Color(0x6BF2E7D6))
+                        BzText("الإصدار " + a.versionName + " · " + shortSize(a.apkSize), 9f, FontWeight.Normal, Color(0xFFD9C8AF))
                     }
                     BzText("تحديث", 9.5f, FontWeight.Black, Bz.gold, letterSpacing = 0.8f)
                 }
@@ -377,7 +442,7 @@ fun UpdatesScreen(onOpen: (String) -> Unit, onBack: () -> Unit) {
                 val installedApps = Store.apps.filter { Store.installed.containsKey(it.pkg) }
                 SectionTitle("تطبيقاتك", ar(installedApps.size))
                 if (installedApps.isEmpty()) {
-                    BzText("لسه مفيش تطبيق متثبت من المتجر", 11f, FontWeight.Normal, Color(0x73F2E7D6), lineHeight = 18f, maxLines = 2)
+                    BzText("لسه مفيش تطبيق متثبت من المتجر", 11f, FontWeight.Normal, Color(0xFFCBB89E), lineHeight = 18f, maxLines = 2)
                 }
                 installedApps.forEach { a ->
                     Row(Modifier.fillMaxWidth().height(s(66f)).clickable { onOpen(a.id) }, verticalAlignment = Alignment.CenterVertically) {
@@ -386,7 +451,7 @@ fun UpdatesScreen(onOpen: (String) -> Unit, onBack: () -> Unit) {
                         Column(Modifier.weight(1f)) {
                             BzText(a.name, 12.5f, FontWeight.Bold, Bz.text)
                             Spacer(Modifier.height(s(3f)))
-                            BzText("محدّث · " + a.versionName, 9f, FontWeight.Normal, Color(0x6BF2E7D6))
+                            BzText("محدّث · " + a.versionName, 9f, FontWeight.Normal, Color(0xFFD9C8AF))
                         }
                         BzIcon("check", 14f, Bz.gold)
                     }
@@ -410,7 +475,7 @@ fun NotificationsScreen(onOpen: (String) -> Unit, onBack: () -> Unit) {
                 Column(Modifier.padding(s(13f))) {
                     BzText(ar(updates.size) + " تطبيقات تحتاج تحديث", 12.5f, FontWeight.Black, Bz.text)
                     Spacer(Modifier.height(s(4f)))
-                    BzText(updates.take(3).joinToString("، ") { it.name }, 9.5f, FontWeight.Normal, Color(0x80F2E7D6), maxLines = 2)
+                    BzText(updates.take(3).joinToString("، ") { it.name }, 9.5f, FontWeight.Normal, Color(0xFFD9C8AF), maxLines = 2)
                 }
             }
             Spacer(Modifier.height(s(8f)))
@@ -423,7 +488,7 @@ fun NotificationsScreen(onOpen: (String) -> Unit, onBack: () -> Unit) {
                 Column(Modifier.weight(1f)) {
                     BzText(a.name, 12.5f, FontWeight.Bold, Bz.text)
                     Spacer(Modifier.height(s(3f)))
-                    BzText("أُضيف " + monthAr(a.createdAt), 9f, FontWeight.Normal, Color(0x6BF2E7D6))
+                    BzText("أُضيف " + monthAr(a.createdAt), 9f, FontWeight.Normal, Color(0xFFD9C8AF))
                 }
                 BzText("عرض", 9.5f, FontWeight.Black, Bz.gold)
             }
@@ -436,7 +501,7 @@ fun NotificationsScreen(onOpen: (String) -> Unit, onBack: () -> Unit) {
 fun Field(label: String, value: String, onChange: (String) -> Unit, single: Boolean = true, height: Float = 46f) {
     Glass(Modifier.fillMaxWidth().height(s(height)), radius = 14f) {
         Column(Modifier.padding(horizontal = s(14f), vertical = s(9f))) {
-            BzText(label, 8f, FontWeight.Black, Color(0x59F2E7D6), letterSpacing = 1.4f)
+            BzText(label, 8f, FontWeight.Black, Color(0xFFB9A489), letterSpacing = 1.4f)
             BasicTextField(
                 value = value,
                 onValueChange = onChange,
@@ -450,13 +515,6 @@ fun Field(label: String, value: String, onChange: (String) -> Unit, single: Bool
 
 @Composable
 fun DevelopersScreen() {
-    val ctx = LocalContext.current
-    var name by remember { mutableStateOf("") }
-    var contact by remember { mutableStateOf("") }
-    var idea by remember { mutableStateOf("") }
-    var sent by remember { mutableStateOf(false) }
-    var busy by remember { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
     Column(Modifier.fillMaxSize().padding(horizontal = s(16f)).verticalScroll(rememberScrollState())) {
         Spacer(Modifier.height(s(8f)))
         Row(Modifier.fillMaxWidth().height(s(48f)), verticalAlignment = Alignment.CenterVertically) {
@@ -464,60 +522,26 @@ fun DevelopersScreen() {
             Spacer(Modifier.weight(1f))
             Pill("قريبًا")
         }
-        Spacer(Modifier.height(s(10f)))
+        Spacer(Modifier.height(s(14f)))
         Box(
             Modifier
                 .fillMaxWidth()
-                .height(s(190f))
+                .height(s(250f))
                 .clip(RoundedCornerShape(s(26f)))
                 .background(Brush.linearGradient(listOf(Color(0xFF3A2613), Color(0xFF1A1108), Color(0xFF0E0905)), start = Offset(0f, 0f), end = Offset(120f, 600f)))
                 .border(s(1f), Color(0x24FFE8C8), RoundedCornerShape(s(26f)))
         ) {
             Canvas(Modifier.fillMaxSize()) {
                 drawCircle(
-                    brush = Brush.radialGradient(listOf(Bz.c1, Bz.c3, Color(0xFF6D451D)), center = Offset(size.width * 0.85f, size.height * 0.1f), radius = size.width * 0.4f),
-                    radius = size.width * 0.3f, center = Offset(size.width * 0.85f, size.height * 0.1f)
+                    brush = Brush.radialGradient(listOf(Bz.c1, Bz.c3, Color(0xFF6D451D)), center = Offset(size.width * 0.82f, size.height * 0.12f), radius = size.width * 0.42f),
+                    radius = size.width * 0.32f, center = Offset(size.width * 0.82f, size.height * 0.12f)
                 )
             }
-            Column(Modifier.align(Alignment.BottomStart).padding(s(18f))) {
-                BzText("انحت تطبيقك معانا", 22f, FontWeight.Black, Bz.text, letterSpacing = -0.8f)
-                Spacer(Modifier.height(s(6f)))
-                BzText("برونز بيفتح الباب للمطورين: ارفع تطبيقك، ووصّله لكل المستخدمين من مكان واحد.", 10.5f, FontWeight.Normal, Color(0x80F2E7D6), lineHeight = 17f, maxLines = 3)
-            }
-        }
-        Spacer(Modifier.height(s(16f)))
-        SectionTitle("سجّل اهتمامك")
-        if (sent) {
-            Glass(Modifier.fillMaxWidth(), radius = 16f) {
-                Row(Modifier.padding(s(16f)), verticalAlignment = Alignment.CenterVertically) {
-                    BzIcon("check", 18f, Bz.gold)
-                    Spacer(Modifier.width(s(10f)))
-                    BzText("وصلنا طلبك، هنكلّمك أول ما باب النشر يفتح", 11.5f, FontWeight.Bold, Bz.text, maxLines = 2)
-                }
-            }
-        } else {
-            Field("الاسم", name, { name = it })
-            Spacer(Modifier.height(s(8f)))
-            Field("وسيلة تواصل (تليجرام / إيميل)", contact, { contact = it })
-            Spacer(Modifier.height(s(8f)))
-            Field("فكرة التطبيق", idea, { idea = it }, single = false, height = 86f)
-            Spacer(Modifier.height(s(12f)))
-            Bronze(
-                Modifier.fillMaxWidth().height(s(48f)).clickable {
-                    if (!busy && name.isNotBlank()) {
-                        busy = true
-                        scope.launch {
-                            runCatching { Repo.developerRequest(name, contact, idea) }
-                                .onSuccess { sent = true }
-                            busy = false
-                        }
-                    }
-                },
-                radius = 14f
+            Column(
+                Modifier.align(Alignment.Center).padding(horizontal = s(22f)),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                    BzText(if (busy) "جاري الإرسال…" else "أرسل الطلب", 12.5f, FontWeight.Black, Bz.ink)
-                }
+                BzText("قريبًا", 30f, FontWeight.Black, Bz.text, letterSpacing = -1f)
             }
         }
         Spacer(Modifier.height(s(24f)))
@@ -540,7 +564,7 @@ fun AccountScreen(onUpdates: () -> Unit) {
                 Column {
                     BzText("MAS STORE", 14f, FontWeight.Black, Bz.text)
                     Spacer(Modifier.height(s(3f)))
-                    BzText("الإصدار " + Cfg.VERSION + " · برونز", 9.5f, FontWeight.Normal, Color(0x73F2E7D6))
+                    BzText("الإصدار " + Cfg.VERSION + " · برونز", 9.5f, FontWeight.Normal, Color(0xFFCBB89E))
                 }
             }
         }
@@ -550,9 +574,28 @@ fun AccountScreen(onUpdates: () -> Unit) {
             Cell("التحديثات", ar(Store.updates.size), Modifier.weight(1f))
         }
         Spacer(Modifier.height(s(14f)))
+        SectionTitle("حجم الخط", Prefs.options.firstOrNull { it.first == Prefs.fontScale }?.second ?: "عادي")
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(s(8f))) {
+            Prefs.options.forEach { (v, label) ->
+                val on = kotlin.math.abs(Prefs.fontScale - v) < 0.01f
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .height(s(40f))
+                        .clip(RoundedCornerShape(s(12f)))
+                        .then(if (on) Modifier.bronzeFill() else Modifier.background(glassBrush(200f, 200f)))
+                        .border(s(1f), if (on) Color(0x00000000) else Color(0x33FFE8C8), RoundedCornerShape(s(12f)))
+                        .clickable { Prefs.set(ctx, v) },
+                    contentAlignment = Alignment.Center
+                ) {
+                    BzText(label, 10.5f, FontWeight.Black, if (on) Bz.ink else Bz.dim)
+                }
+            }
+        }
+        Spacer(Modifier.height(s(14f)))
         SectionTitle("إعدادات")
         AccountRow("تحديثات التطبيقات", ar(Store.updates.size) + " متاح", onUpdates)
-        AccountRow("تحديث الكتالوج", if (Store.loading) "…" else "الآن", { Store.refresh() })
+        AccountRow("تحديث المتجر", if (Store.loading) "…" else "الآن", { Store.refresh() })
         AccountRow("التنبيهات", "مفعّلة", {
             runCatching {
                 val i = android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
@@ -562,7 +605,7 @@ fun AccountScreen(onUpdates: () -> Unit) {
             }
         })
         Spacer(Modifier.height(s(14f)))
-        BzText("صنع في برونز · MAS BRONZE", 9f, FontWeight.Bold, Color(0x40F2E7D6), letterSpacing = 2f, align = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+        BzText("صنع في برونز · MAS BRONZE", 9f, FontWeight.Bold, Color(0xFFA99681), letterSpacing = 2f, align = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(s(24f)))
     }
 }
@@ -577,6 +620,6 @@ fun AccountRow(title: String, trailing: String, onClick: () -> Unit) {
         Spacer(Modifier.weight(1f))
         BzText(trailing, 10f, FontWeight.Black, Bz.gold)
         Spacer(Modifier.width(s(6f)))
-        BzIcon("chev", 12f, Color(0x59F2E7D6))
+        BzIcon("chev", 12f, Color(0xFFB9A489))
     }
 }

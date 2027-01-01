@@ -24,12 +24,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /** Design width of the source mockup (screen 484 x 1068 at 1x). */
-const val DESIGN_W = 484f
+const val DESIGN_W = 452f
 
 object Bz {
     val bg = Color(0xFF0F0A06)
     val deep = Color(0xFF070503)
-    val text = Color(0xFFF2E7D6)
+    val text = Color(0xFFFBF4E7)
     val cream = Color(0xFFF0D3A6)
     val gold = Color(0xFFE0B57E)
     val ink = Color(0xFF20140A)
@@ -43,10 +43,10 @@ object Bz {
     val glassHi = Color(0x24FFF0D7)
     val glassMid = Color(0x0AFFE1B9)
     val glassLo = Color(0x4D000000)
-    val dim = Color(0x80F2E7D6)
-    val dim2 = Color(0x73F2E7D6)
-    val dim3 = Color(0x6BF2E7D6)
-    val dim4 = Color(0x5CF2E7D6)
+    val dim = Color(0xFFDCCAB1)
+    val dim2 = Color(0xFFCBB89E)
+    val dim3 = Color(0xFFBEAB91)
+    val dim4 = Color(0xFFAB9982)
 }
 
 fun bronzeBrush(w: Float, h: Float): Brush = Brush.linearGradient(
@@ -67,9 +67,10 @@ val Cairo = FontFamily(
 )
 
 val LocalS = staticCompositionLocalOf { 1f }
+val LocalT = staticCompositionLocalOf { 1f }
 
 @Composable fun s(px: Float): Dp = (px * LocalS.current).dp
-@Composable fun ts(px: Float): TextUnit = (px * LocalS.current).sp
+@Composable fun ts(px: Float): TextUnit = (px * LocalS.current * LocalT.current).sp
 
 private fun arDigits(s: String): String {
     val map = charArrayOf('٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩')
@@ -106,21 +107,21 @@ fun BzBackground(modifier: Modifier = Modifier, content: @Composable () -> Unit)
     Box(modifier.fillMaxSize().background(Bz.bg)) {
         Box(Modifier.fillMaxSize().background(
             Brush.radialGradient(
-                colors = listOf(Color(0x4DD8A86A), Color(0x00D8A86A)),
+                colors = listOf(Color(0x33D8A86A), Color(0x00D8A86A)),
                 center = Offset(0.90f * 1000f, -0.08f * 2200f),
                 radius = 900f
             )
         ))
         Box(Modifier.fillMaxSize().background(
             Brush.radialGradient(
-                colors = listOf(Color(0x667A4D22), Color(0x007A4D22)),
+                colors = listOf(Color(0x447A4D22), Color(0x007A4D22)),
                 center = Offset(0.04f * 1000f, 0.40f * 2200f),
                 radius = 780f
             )
         ))
         Box(Modifier.fillMaxSize().background(
             Brush.radialGradient(
-                colors = listOf(Color(0xB33C240E), Color(0x003C240E)),
+                colors = listOf(Color(0x8C3C240E), Color(0x003C240E)),
                 center = Offset(0.60f * 1000f, 1.08f * 2200f),
                 radius = 820f
             )
@@ -135,6 +136,7 @@ fun BzTheme(content: @Composable () -> Unit) {
     val scale = if (w <= 0f) 1f else w / DESIGN_W
     CompositionLocalProvider(
         LocalS provides scale,
+        LocalT provides Prefs.fontScale,
         androidx.compose.ui.platform.LocalLayoutDirection provides LayoutDirection.Rtl
     ) {
         MaterialTheme(

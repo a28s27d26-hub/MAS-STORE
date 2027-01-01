@@ -270,6 +270,10 @@ fun BzIcon(kind: String, sz: Float, color: Color, modifier: Modifier = Modifier,
                     moveTo(w * 0.3f, h * 0.28f); lineTo(w * 0.34f, h * 0.86f); lineTo(w * 0.66f, h * 0.86f); lineTo(w * 0.7f, h * 0.28f)
                 }, color, style = stroke)
             }
+            "close" -> {
+                drawLine(color, Offset(w * 0.26f, h * 0.26f), Offset(w * 0.74f, h * 0.74f), w * 0.1f, StrokeCap.Round)
+                drawLine(color, Offset(w * 0.74f, h * 0.26f), Offset(w * 0.26f, h * 0.74f), w * 0.1f, StrokeCap.Round)
+            }
             "back" -> drawPath(p {
                 moveTo(w * 0.62f, h * 0.2f); lineTo(w * 0.32f, h * 0.5f); lineTo(w * 0.62f, h * 0.8f)
             }, color, style = stroke)
@@ -283,9 +287,9 @@ fun NavItem(kind: String, label: String, selected: Boolean, onClick: () -> Unit)
         Modifier.width(s(64f)).clickable(onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        BzIcon(kind, 20f, if (selected) Bz.gold else Color(0x4DF2E7D6))
+        BzIcon(kind, 20f, if (selected) Bz.gold else Color(0xFF9C8B76))
         Spacer(Modifier.height(s(5f)))
-        BzText(label, 9f, FontWeight.Bold, if (selected) Bz.gold else Color(0x4DF2E7D6), align = TextAlign.Center)
+        BzText(label, 9f, FontWeight.Bold, if (selected) Bz.gold else Color(0xFF9C8B76), align = TextAlign.Center)
     }
 }
 

@@ -102,6 +102,7 @@ data class App(
     val downloads: Int,
     val published: Boolean,
     val featured: Boolean,
+    val screenshots: List<String>,
     val createdAt: String,
     val updatedAt: String
 ) {
@@ -127,6 +128,15 @@ data class App(
             downloads = j.optInt("downloads", 0),
             published = j.optBoolean("published", true),
             featured = j.optBoolean("featured", false),
+            screenshots = run {
+                val arr = j.optJSONArray("screenshots")
+                val out = ArrayList<String>()
+                if (arr != null) for (i in 0 until arr.length()) {
+                    val v = arr.optString(i)
+                    if (v.isNotBlank()) out.add(v)
+                }
+                out
+            },
             createdAt = j.optString("created_at"),
             updatedAt = j.optString("updated_at")
         )

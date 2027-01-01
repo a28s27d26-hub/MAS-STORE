@@ -163,7 +163,7 @@ fun Header(onBell: () -> Unit, updatesCount: Int) {
         Spacer(Modifier.width(s(10f)))
         Column {
             BzText("ماس ستور", 17f, FontWeight.Black, Bz.text, letterSpacing = -0.4f)
-            BzText("MAS STORE", 8f, FontWeight.Bold, Color(0x6BF2E7D6), letterSpacing = 2.4f, latin = true)
+            BzText("MAS STORE", 8f, FontWeight.Bold, Color(0xFFD9C8AF), letterSpacing = 2.4f, latin = true)
         }
         Spacer(Modifier.weight(1f))
         Box(
@@ -262,7 +262,7 @@ fun StoreHome(
                                 Spacer(Modifier.height(s(4f)))
                                 BzText(
                                     featured.category + " · " + ratingLabel(featured) + " · " + shortSize(featured.apkSize),
-                                    10f, FontWeight.Normal, Color(0x80F2E7D6)
+                                    10f, FontWeight.Normal, Color(0xFFD9C8AF)
                                 )
                             }
                         }
@@ -281,7 +281,7 @@ fun StoreHome(
                             ) {
                                 BzIcon("dl", 14f, Bz.ink)
                                 Spacer(Modifier.width(s(7f)))
-                                BzText("تحميل · " + ar(featured.downloads) + " تنزيل", 12.5f, FontWeight.Black, Bz.ink)
+                                BzText("تثبيت · " + ar(featured.downloads) + " تنزيل", 12.5f, FontWeight.Black, Bz.ink)
                             }
                         }
                     }
@@ -336,14 +336,14 @@ fun AppRow(a: App, onClick: () -> Unit) {
                 installedCode != null -> "مثبّت · " + a.versionName
                 else -> ar(a.downloads) + " تنزيل"
             }
-            BzText(sub, 9f, FontWeight.Normal, Color(0x6BF2E7D6))
+            BzText(sub, 9f, FontWeight.Normal, Color(0xFFD9C8AF))
         }
         val label = when {
             dl != null && dl.state == "downloading" -> ar((dl.progress * 100).toInt()) + "٪"
             dl != null && dl.state == "installing" -> "تثبيت"
             installedCode != null && installedCode < a.versionCode -> "تحديث"
             installedCode != null -> "فتح"
-            else -> "تحميل"
+            else -> "تثبيت"
         }
         BzText(label, 9.5f, FontWeight.Black, Bz.gold, letterSpacing = 0.8f)
     }
@@ -371,7 +371,7 @@ fun DevRow(onClick: () -> Unit) {
         Spacer(Modifier.width(s(10f)))
         Column {
             BzText("المطورين", 10.5f, FontWeight.Black, Bz.text, letterSpacing = 0.8f)
-            BzText("انحت تطبيقك معانا", 8.5f, FontWeight.Normal, Color(0x6BF2E7D6))
+            BzText("انحت تطبيقك معانا", 8.5f, FontWeight.Normal, Color(0xFFD9C8AF))
         }
         Spacer(Modifier.weight(1f))
         BzText("قريبًا", 8.5f, FontWeight.Black, Bz.gold, letterSpacing = 1.6f)

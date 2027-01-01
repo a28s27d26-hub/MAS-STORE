@@ -20,6 +20,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        Prefs.load(this)
         // Only the store app watches the catalogue; the admin app must not post store notifications.
         if (!BuildConfig.IS_ADMIN) {
             Store.boot(this)
