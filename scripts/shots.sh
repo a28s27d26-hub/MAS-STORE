@@ -91,16 +91,12 @@ echo "=== logcat MasNotify ==="
 adb logcat -d -s MasNotify | tail -20
 echo "=== posted list ==="
 adb shell cmd notification list 2>&1 | head -20
-adb shell input swipe 540 8 540 900 220 >/dev/null 2>&1 || true
-sleep 4
+adb shell cmd statusbar expand-notifications >/dev/null 2>&1 || true
+sleep 6
 shot 13-update-notification
-adb shell input swipe 540 900 540 8 180 >/dev/null 2>&1 || true
+adb shell cmd statusbar collapse >/dev/null 2>&1 || true
+sleep 2
 
 # isolation: can the app post at all?
-adb shell am start -n com.mas.store/.MainActivity --es test_notify 1 >/dev/null 2>&1
-sleep 4
-adb shell input swipe 540 8 540 900 220 >/dev/null 2>&1 || true
-sleep 3
-shot 14-test-notification
 adb logcat -d -s MasNotify | tail -10
 ls -l shots
