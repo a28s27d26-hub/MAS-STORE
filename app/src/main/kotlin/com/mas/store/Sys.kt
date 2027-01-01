@@ -234,7 +234,7 @@ class UpdateWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
 
 object Background {
     fun schedule(c: Context) {
-        val req = PeriodicWorkRequestBuilder<UpdateWorker>(6, TimeUnit.HOURS).build()
+        val req = PeriodicWorkRequestBuilder<UpdateWorker>(15, TimeUnit.MINUTES).build()
         runCatching {
             WorkManager.getInstance(c).enqueueUniquePeriodicWork("mas-store-updates", ExistingPeriodicWorkPolicy.KEEP, req)
         }
