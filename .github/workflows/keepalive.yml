@@ -1,0 +1,13 @@
+name: keepalive
+on:
+  schedule:
+    - cron: '0 5 */2 * *'
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping store backend
+        run: |
+          curl -sS --max-time 30 "https://swilkkirhaaxbzckoeql.supabase.co/rest/v1/apps?select=id&limit=1" \
+            -H "apikey: ${{ secrets.SUPABASE_ANON }}" -H "Authorization: Bearer ${{ secrets.SUPABASE_ANON }}" || true

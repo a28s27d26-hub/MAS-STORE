@@ -1,0 +1,25 @@
+insert into apps (name, package_name, developer, category, description, version_name, version_code,
+                  apk_url, apk_size, min_android, changelog, rating, downloads, published, featured)
+values
+('خاتم النور', 'com.mas.alsalah', 'MAS STUDIO', 'إسلاميات',
+ 'مواقيت صلاة وأذان دقيق، قبلة بالبوصلة، مصحف كامل، أذكار الصباح والمساء مع عداد يومي، وخطط ختمة من شهر لسنة. بدون إعلانات، ويعمل بدون إنترنت بعد أول تشغيل.',
+ '3.2.5', 18,
+ 'https://github.com/mas2026zoom-dotcom/-/releases/download/v3.2.5/al-salah-3.2.5.apk', 21178960,
+ 'أندرويد ٧+',
+ 'تحميل نص المصحف على خلفية، وسلاسة أعلى في تقليب الصفحات، وتصميم خاتم النور الجديد.',
+ 4.9, 20, true, true),
+('قريو', 'com.qureo.portal', 'MAS STUDIO', 'أدوات',
+ 'بوابة قريو لحل الفصول: تختار الفصول وتتابع حالة الطلب لحظة بلحظة، وتوصلك صورة النتيجة أول ما تخلص.',
+ '1.1.4', 7,
+ 'https://github.com/a28s27d26-hub/qureo-android/releases/download/v1.1.4/Qureo-1.1.4.apk', 2267331,
+ 'أندرويد ٨+',
+ 'إشعارات أندرويد لفتح فصول جديدة وانتهاء الطلب.',
+ 4.6, 5, true, false),
+('قريو أدمن', 'com.qureo.portal.admin', 'MAS STUDIO', 'أدوات',
+ 'لوحة تحكم قريو من الموبايل: متابعة الطلبات، فتح الفصول، وإدارة الحسابات.',
+ '1.1.4', 7,
+ 'https://github.com/a28s27d26-hub/qureo-android/releases/download/v1.1.4/Qureo-Admin-1.1.4.apk', 2267347,
+ 'أندرويد ٨+',
+ 'تحكم كامل في عدد الفصول المفتوحة لكل حساب.',
+ 4.5, 5, true, false)
+on conflict (package_name) do nothing;
