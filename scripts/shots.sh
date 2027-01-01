@@ -18,8 +18,11 @@ sleep 12
 adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true
 sleep 2
 
-adb install -r dist/debug/MAS-STORE-debug.apk
+# the shipped artefact for the store, so the screenshots come from the real release APK
+adb install -r dist/MAS-STORE-1.0.0.apk
 adb install -r dist/debug/MAS-ADMIN-debug.apk
+echo "installed store: $(adb shell dumpsys package com.mas.store | grep -m1 -E 'versionName|versionCode')"
+echo "installed admin: $(adb shell dumpsys package com.mas.store.admin | grep -m1 -E 'versionName|versionCode')"
 echo "grant store: $(adb shell pm grant com.mas.store android.permission.POST_NOTIFICATIONS 2>&1)"
 echo "grant admin: $(adb shell pm grant com.mas.store.admin android.permission.POST_NOTIFICATIONS 2>&1)"
 echo "notif enabled: $(adb shell dumpsys notification --noredact | grep -m1 'com.mas.store' || echo none)"
