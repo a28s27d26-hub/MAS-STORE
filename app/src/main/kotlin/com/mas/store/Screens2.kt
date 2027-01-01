@@ -366,6 +366,25 @@ fun UpdatesScreen(onOpen: (String) -> Unit, onBack: () -> Unit) {
                     BzText("تحديث", 9.5f, FontWeight.Black, Bz.gold, letterSpacing = 0.8f)
                 }
             }
+            if (updates.isEmpty()) {
+                val installedApps = Store.apps.filter { Store.installed.containsKey(it.pkg) }
+                SectionTitle("تطبيقاتك", ar(installedApps.size))
+                if (installedApps.isEmpty()) {
+                    BzText("لسه مفيش تطبيق متثبت من المتجر", 11f, FontWeight.Normal, Color(0x73F2E7D6), lineHeight = 18f, maxLines = 2)
+                }
+                installedApps.forEach { a ->
+                    Row(Modifier.fillMaxWidth().height(s(66f)).clickable { onOpen(a.id) }, verticalAlignment = Alignment.CenterVertically) {
+                        AppIcon(a, 36f, 12f, 12f)
+                        Spacer(Modifier.width(s(12f)))
+                        Column(Modifier.weight(1f)) {
+                            BzText(a.name, 12.5f, FontWeight.Bold, Bz.text)
+                            Spacer(Modifier.height(s(3f)))
+                            BzText("محدّث · " + a.versionName, 9f, FontWeight.Normal, Color(0x6BF2E7D6))
+                        }
+                        BzIcon("check", 14f, Bz.gold)
+                    }
+                }
+            }
             Spacer(Modifier.height(s(20f)))
         }
     }

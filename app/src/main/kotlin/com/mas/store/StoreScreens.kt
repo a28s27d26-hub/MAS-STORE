@@ -70,14 +70,15 @@ fun StoreApp(route: androidx.compose.runtime.MutableState<Route>) {
     var updatesOnly by remember { mutableStateOf(first.open == "updates") }
 
     LaunchedEffect(route.value) {
-        when (route.value.open) {
-            "detail" -> detail = route.value.app
-            "updates" -> { updatesOnly = true; notifs = false }
-            "notifications" -> { notifs = true; updatesOnly = false }
-            "search" -> { tab = 1; detail = null }
-            "downloads" -> { tab = 2; detail = null }
-            "developers" -> { tab = 3; detail = null }
-            "account" -> { tab = 4; detail = null }
+        val r = route.value
+        when (r.open) {
+            "detail" -> { detail = r.app; updatesOnly = false; notifs = false }
+            "updates" -> { updatesOnly = true; notifs = false; detail = null }
+            "notifications" -> { notifs = true; updatesOnly = false; detail = null }
+            "search" -> { tab = 1; detail = null; updatesOnly = false; notifs = false }
+            "downloads" -> { tab = 2; detail = null; updatesOnly = false; notifs = false }
+            "developers" -> { tab = 3; detail = null; updatesOnly = false; notifs = false }
+            "account" -> { tab = 4; detail = null; updatesOnly = false; notifs = false }
             "home" -> { tab = 0; detail = null; notifs = false; updatesOnly = false }
         }
     }
