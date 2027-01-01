@@ -123,6 +123,11 @@ sleep 2
 
 cap com.mas.alsalah alsalah
 
+echo "installing the horror game for screenshots"
+curl -sSL -o /tmp/horror.apk "https://github.com/mas2026zoom-dotcom/-/releases/download/horror-4.1.6/horror-house-4.1.6.apk"
+adb install -r /tmp/horror.apk
+cap com.mohamed.horrorhouse horror
+
 # publish the app screenshots into the store bucket
 for f in shots/app-*.png; do
   name=$(basename "$f")
