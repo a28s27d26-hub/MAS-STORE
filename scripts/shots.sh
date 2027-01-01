@@ -85,9 +85,9 @@ echo "install old: $(adb install -r /tmp/al-salah-old.apk 2>&1 | tail -2)"
 echo "installed code: $(adb shell dumpsys package com.mas.alsalah | grep -m1 versionCode)"
 adb shell am start -n com.mas.store/.MainActivity --es open home >/dev/null 2>&1
 sleep 18
-echo "notif dump: $(adb shell dumpsys notification --noredact | grep -c 'com.mas.store')"
-adb shell cmd statusbar expand-notifications >/dev/null 2>&1 || true
-sleep 4
+echo "notif dump: $(adb shell dumpsys notification --noredact | grep -A6 'pkg=com.mas.store' | head -20)"
+adb shell input swipe 540 6 540 1400 260 >/dev/null 2>&1 || true
+sleep 5
 shot 13-update-notification
-adb shell cmd statusbar collapse >/dev/null 2>&1 || true
+adb shell input swipe 540 1500 540 6 200 >/dev/null 2>&1 || true
 ls -l shots
