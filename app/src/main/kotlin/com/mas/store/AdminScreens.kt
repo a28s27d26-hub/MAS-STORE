@@ -305,7 +305,8 @@ fun Bars(series: JSONArray?, apps: List<App> = emptyList()) {
         verticalAlignment = Alignment.Bottom,
         horizontalArrangement = Arrangement.spacedBy(s(9f))
     ) {
-        val list = if (values.isEmpty()) List(7) { 0f } else values
+        // the row runs right-to-left, so newest first puts today on the right like the mockup
+        val list = (if (values.isEmpty()) List(7) { 0f } else values).reversed()
         list.forEachIndexed { i, v ->
             val h = (0.14f + 0.86f * (v / max)).coerceIn(0.1f, 1f)
             Box(
@@ -314,7 +315,7 @@ fun Bars(series: JSONArray?, apps: List<App> = emptyList()) {
                     .fillMaxHeight(h)
                     .clip(RoundedCornerShape(topStart = s(6f), topEnd = s(6f), bottomStart = s(2f), bottomEnd = s(2f)))
                     .background(
-                        if (i == list.lastIndex) Brush.verticalGradient(listOf(Color(0xFFFFF3DD), Bz.c2))
+                        if (i == 0) Brush.verticalGradient(listOf(Color(0xFFFFF3DD), Bz.c2))
                         else Brush.verticalGradient(listOf(Bz.c1, Color(0xFFA2703A)))
                     )
             )
