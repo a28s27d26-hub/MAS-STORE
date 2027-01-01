@@ -82,25 +82,62 @@ sleep 5
 shot 12-admin-apps
 
 # --- real screenshots of the catalogue apps, for the store pages ---
-cap() {  # $1 = package, $2 = slug
-  adb shell monkey -p "$1" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
-  sleep 9
-  shot "app-$2-1"
-  i=2
-  for x in 140 330 540 750 940; do
-    adb shell input tap "$x" 2240 >/dev/null 2>&1
-    sleep 3
-    shot "app-$2-$i"
-    i=$((i+1))
-    [ $i -gt 5 ] && break
+cap_alsalah() {
+  adb shell monkey -p com.mas.alsalah -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+  sleep 10
+  shot app-alsalah-1
+  n=2
+  for x in 340 550 750 930; do
+    adb shell input tap "$x" 2170 >/dev/null 2>&1
+    sleep 4
+    shot "app-alsalah-$n"
+    n=$((n+1))
   done
-  adb shell am force-stop "$1" >/dev/null 2>&1 || true
+  adb shell am force-stop com.mas.alsalah >/dev/null 2>&1 || true
+}
+
+cap_masareef() {
+  adb shell monkey -p com.instinct.bitaqat -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+  sleep 9
+  adb shell input tap 540 868 >/dev/null 2>&1
+  sleep 1
+  adb shell input text "Mohamed" >/dev/null 2>&1
+  sleep 1
+  adb shell input keyevent 111 >/dev/null 2>&1
+  sleep 1
+  adb shell input tap 540 1082 >/dev/null 2>&1
+  sleep 5
+  shot app-masareef-1
+  n=2
+  for x in 340 550 750 930; do
+    adb shell input tap "$x" 2170 >/dev/null 2>&1
+    sleep 4
+    shot "app-masareef-$n"
+    n=$((n+1))
+  done
+  adb shell am force-stop com.instinct.bitaqat >/dev/null 2>&1 || true
+}
+
+cap_horror() {
+  adb shell monkey -p com.mohamed.horrorhouse -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+  sleep 12
+  adb shell input tap 1560 533 >/dev/null 2>&1
+  sleep 25
+  shot app-horror-1
+  n=2
+  while [ $n -le 5 ]; do
+    adb shell input tap 1200 540 >/dev/null 2>&1
+    sleep 6
+    shot "app-horror-$n"
+    n=$((n+1))
+  done
+  adb shell am force-stop com.mohamed.horrorhouse >/dev/null 2>&1 || true
 }
 
 echo "installing masareef for screenshots"
 curl -sSL -o /tmp/masareef.apk "$SUPABASE_URL/storage/v1/object/public/store/apk/almasareef-1.2.7.apk"
 adb install -r /tmp/masareef.apk
-cap com.instinct.bitaqat masareef
+cap_masareef
 
 # real update notification: install an older build of al-salah, let the store notice it
 curl -sSL -o /tmp/al-salah-old.apk "https://github.com/mas2026zoom-dotcom/-/releases/download/v3.2.4/al-salah-3.2.4.apk"
@@ -121,12 +158,12 @@ shot 13-update-notification
 adb shell cmd statusbar collapse >/dev/null 2>&1 || true
 sleep 2
 
-cap com.mas.alsalah alsalah
+cap_alsalah
 
 echo "installing the horror game for screenshots"
 curl -sSL -o /tmp/horror.apk "https://github.com/mas2026zoom-dotcom/-/releases/download/horror-4.1.6/horror-house-4.1.6.apk"
 adb install -r /tmp/horror.apk
-cap com.mohamed.horrorhouse horror
+cap_horror
 
 # publish the app screenshots into the store bucket
 for f in shots/app-*.png; do
