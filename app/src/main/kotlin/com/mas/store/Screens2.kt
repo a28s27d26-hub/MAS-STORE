@@ -36,7 +36,7 @@ fun Tile(a: App, modifier: Modifier = Modifier, onClick: () -> Unit) {
             Spacer(Modifier.weight(1f))
             BzText(a.name, 11.5f, FontWeight.Black, Bz.text)
             Spacer(Modifier.height(s(3f)))
-            BzText("★ " + a.ratingText + " · " + a.category, 8.5f, FontWeight.Normal, Color(0x73F2E7D6))
+            BzText(ratingLabel(a) + " · " + a.category, 8.5f, FontWeight.Normal, Color(0x73F2E7D6))
         }
     }
 }
@@ -124,7 +124,7 @@ fun AppDetailScreen(appId: String, onBack: () -> Unit, onOpenUpdates: () -> Unit
         BzText(app.name, 26f, FontWeight.Black, Bz.text, letterSpacing = -0.8f, align = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(s(6f)))
         BzText(
-            app.developer + " · ★ " + app.ratingText + " · " + shortSize(app.apkSize),
+            app.developer + " · " + ratingLabel(app) + " · " + shortSize(app.apkSize),
             10.5f, FontWeight.Normal, Color(0x73F2E7D6),
             align = TextAlign.Center, modifier = Modifier.fillMaxWidth()
         )
@@ -154,8 +154,15 @@ fun AppDetailScreen(appId: String, onBack: () -> Unit, onOpenUpdates: () -> Unit
             }
         }
 
+        SectionTitle("آراء المستخدمين", if (reviews.isEmpty()) "لسه مفيش تقييمات" else app.ratingText + " من ٥")
+        if (reviews.isEmpty()) {
+            Glass(Modifier.fillMaxWidth(), radius = 14f) {
+                Box(Modifier.padding(s(13f))) {
+                    BzText("أول تقييم لتطبيق " + app.name + " هيظهر هنا.", 10f, FontWeight.Normal, Color(0x80F2E7D6), lineHeight = 16f, maxLines = 2)
+                }
+            }
+        }
         if (reviews.isNotEmpty()) {
-            SectionTitle("آراء المستخدمين", app.ratingText + " من ٥")
             reviews.take(4).forEach { r ->
                 Glass(Modifier.fillMaxWidth().padding(bottom = s(8f)), radius = 14f) {
                     Column(Modifier.padding(horizontal = s(13f), vertical = s(11f))) {

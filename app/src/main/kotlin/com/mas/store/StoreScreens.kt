@@ -44,6 +44,8 @@ fun AppIcon(app: App, size: Float, radius: Float, font: Float) {
     }
 }
 
+fun ratingLabel(a: App): String = if (a.rating <= 0.0) "جديد" else "★ " + a.ratingText
+
 fun monthAr(iso: String): String {
     val months = listOf("يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر")
     val m = Regex("(\\d{4})-(\\d{2})-(\\d{2})").find(iso) ?: return "—"
@@ -252,7 +254,7 @@ fun StoreHome(
                                 BzText(featured.name, 25f, FontWeight.Black, Bz.text, letterSpacing = -1f)
                                 Spacer(Modifier.height(s(4f)))
                                 BzText(
-                                    featured.category + " · ★ " + featured.ratingText + " · " + shortSize(featured.apkSize),
+                                    featured.category + " · " + ratingLabel(featured) + " · " + shortSize(featured.apkSize),
                                     10f, FontWeight.Normal, Color(0x80F2E7D6)
                                 )
                             }
