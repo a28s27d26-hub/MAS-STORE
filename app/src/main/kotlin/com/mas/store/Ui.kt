@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -58,6 +59,26 @@ fun BzText(
     )
 }
 
+
+/** Bronze gradient drawn against the element's real size, so the 160deg ramp reads the same on every shape. */
+fun Modifier.bronzeFill(): Modifier = drawBehind {
+    drawRect(
+        Brush.linearGradient(
+            0f to Bz.c1, 0.26f to Bz.c2, 0.48f to Bz.c3, 0.74f to Bz.c4, 1f to Bz.c5,
+            start = Offset(0f, 0f), end = Offset(size.width * 0.42f, size.height)
+        )
+    )
+}
+
+fun Modifier.glassFill(): Modifier = drawBehind {
+    drawRect(
+        Brush.linearGradient(
+            0f to Bz.glassHi, 0.44f to Bz.glassMid, 1f to Bz.glassLo,
+            start = Offset(0f, 0f), end = Offset(size.width * 0.42f, size.height)
+        )
+    )
+}
+
 @Composable
 fun Glass(
     modifier: Modifier = Modifier,
@@ -68,7 +89,7 @@ fun Glass(
     Box(
         modifier
             .clip(RoundedCornerShape(s(radius)))
-            .background(glassBrush(300f, 700f))
+            .glassFill()
             .border(s(1f), border, RoundedCornerShape(s(radius))),
         content = content
     )
@@ -83,7 +104,7 @@ fun Bronze(
     Box(
         modifier
             .clip(RoundedCornerShape(s(radius)))
-            .background(bronzeBrush(300f, 400f)),
+            .bronzeFill(),
         content = content
     )
 }
