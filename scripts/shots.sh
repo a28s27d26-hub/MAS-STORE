@@ -81,6 +81,27 @@ adb shell am start -n com.mas.store.admin/com.mas.store.MainActivity --es admin_
 sleep 5
 shot 12-admin-apps
 
+# --- real screenshots of the catalogue apps, for the store pages ---
+cap() {  # $1 = package, $2 = slug
+  adb shell monkey -p "$1" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+  sleep 9
+  shot "app-$2-1"
+  i=2
+  for x in 140 330 540 750 940; do
+    adb shell input tap "$x" 2240 >/dev/null 2>&1
+    sleep 3
+    shot "app-$2-$i"
+    i=$((i+1))
+    [ $i -gt 5 ] && break
+  done
+  adb shell am force-stop "$1" >/dev/null 2>&1 || true
+}
+
+echo "installing masareef for screenshots"
+curl -sSL -o /tmp/masareef.apk "$SUPABASE_URL/storage/v1/object/public/store/apk/almasareef-1.2.7.apk"
+adb install -r /tmp/masareef.apk
+cap com.instinct.bitaqat masareef
+
 # real update notification: install an older build of al-salah, let the store notice it
 curl -sSL -o /tmp/al-salah-old.apk "https://github.com/mas2026zoom-dotcom/-/releases/download/v3.2.4/al-salah-3.2.4.apk"
 echo "old apk bytes: $(stat -c%s /tmp/al-salah-old.apk)"
@@ -99,6 +120,17 @@ sleep 6
 shot 13-update-notification
 adb shell cmd statusbar collapse >/dev/null 2>&1 || true
 sleep 2
+
+cap com.mas.alsalah alsalah
+
+# publish the app screenshots into the store bucket
+for f in shots/app-*.png; do
+  name=$(basename "$f")
+  curl -sS -X POST "$SUPABASE_URL/storage/v1/object/store/shots/$name" \
+    -H "apikey: $SUPABASE_ANON" -H "Authorization: Bearer $SUPABASE_ANON" \
+    -H "Content-Type: image/png" -H "x-upsert: true" --data-binary @"$f" >/dev/null || echo "upload failed: $name"
+done
+echo "uploaded app screenshots:"; ls shots/app-*.png | wc -l
 
 # isolation: can the app post at all?
 adb logcat -d -s MasNotify | tail -10
