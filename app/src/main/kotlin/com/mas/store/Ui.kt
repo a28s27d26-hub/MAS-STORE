@@ -307,8 +307,8 @@ fun Pill(text: String, color: Color = Bz.gold, bg: Color = Color(0x1FD8A86A)) {
 }
 
 @Composable
-fun Dot(color: Color = Bz.gold, size: Float = 5f) {
-    Canvas(Modifier.size(s(size))) { drawCircle(color, radius = size.width / 2f) }
+fun Dot(color: Color = Bz.gold, sz: Float = 5f) {
+    Canvas(Modifier.size(s(sz))) { drawCircle(color, radius = this.size.width / 2f) }
 }
 
 @Composable
