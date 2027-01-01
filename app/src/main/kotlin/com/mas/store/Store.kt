@@ -1,0 +1,115 @@
+package com.mas.store
+
+import android.content.Context
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.util.UUID
+
+object Store {
+    var apps by mutableStateOf<List<App>>(emptyList())
+    var installed by mutableStateOf<Map<String, Long>>(emptyMap())
+    var loading by mutableStateOf(true)
+    var error by mutableStateOf<String?>(null)
+    var deviceId by mutableStateOf("")
+    var lastSync by mutableStateOf(0L)
+    var refreshing by mutableStateOf(false)
+
+    private var ctx: Context? = null
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    @Volatile private var polling = false
+
+    fun prefs(c: Context) = c.getSharedPreferences("mas_store", Context.MODE_PRIVATE)
+
+    fun boot(c: Context) {
+        if (ctx != null) return
+        ctx = c.applicationContext
+        val p = prefs(c)
+        deviceId = p.getString("device_id", null) ?: UUID.randomUUID().toString().also {
+            p.edit().putString("device_id", it).apply()
+        }
+        Notify.ensureChannel(c)
+        refresh()
+        if (!polling) {
+            polling = true
+            scope.launch {
+                while (true) {
+                    delay(12000)
+                    runCatching { fetch() }
+                }
+            }
+        }
+    }
+
+    private fun fetch() {
+        val list = Repo.catalog()
+        val c = ctx ?: return
+        val inst = scanInstalled(c, list)
+        Notify.onCatalog(c, list, inst)
+        kotlinx.coroutines.runBlocking(Dispatchers.Main) {
+            apps = list
+            installed = inst
+            loading = false
+            error = null
+            lastSync = System.currentTimeMillis()
+        }
+    }
+
+    fun refresh() {
+        if (refreshing) return
+        refreshing = true
+        scope.launch {
+            try {
+                val list = Repo.catalog()
+                val c = ctx
+                val inst = if (c != null) scanInstalled(c, list) else emptyMap()
+                if (c != null) Notify.onCatalog(c, list, inst)
+                withContext(Dispatchers.Main) {
+                    apps = list
+                    installed = inst
+                    loading = false
+                    error = null
+                    lastSync = System.currentTimeMillis()
+                }
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) {
+                    loading = false
+                    if (apps.isEmpty()) error = e.message ?: "تعذر الاتصال بالمتجر"
+                }
+            } finally {
+                refreshing = false
+            }
+        }
+    }
+
+    fun scanInstalled(c: Context, apps: List<App>): Map<String, Long> {
+        val pm = c.packageManager
+        val out = HashMap<String, Long>()
+        for (a in apps) {
+            try {
+                val info = pm.getPackageInfo(a.pkg, 0)
+                @Suppress("DEPRECATION")
+                val code = if (android.os.Build.VERSION.SDK_INT >= 28) info.longVersionCode else info.versionCode.toLong()
+                out[a.pkg] = code
+            } catch (_: Exception) {
+            }
+        }
+        return out
+    }
+
+    fun installedCode(pkg: String): Long? = installed[pkg]
+
+    val updates: List<App>
+        get() = apps.filter { a -> (installed[a.pkg] ?: Long.MAX_VALUE) < a.versionCode && installed.containsKey(a.pkg) }
+
+    val featured: App?
+        get() = apps.firstOrNull { it.featured } ?: apps.firstOrNull()
+
+    fun byId(id: String): App? = apps.firstOrNull { it.id == id }
+}
