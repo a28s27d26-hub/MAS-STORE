@@ -39,9 +39,10 @@ sleep 2
 adb shell am start -n com.mas.store/.MainActivity --es open detail --es app "$APP_ID" >/dev/null 2>&1
 sleep 6
 shot 03-app-detail
-adb shell input tap 540 2190 >/dev/null 2>&1
-sleep 10
+adb shell input tap 540 2280 >/dev/null 2>&1
+sleep 12
 shot 03b-download-running
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true
 adb shell input swipe 540 1900 540 800 400 >/dev/null 2>&1
 sleep 3
 shot 04-app-detail-scroll
