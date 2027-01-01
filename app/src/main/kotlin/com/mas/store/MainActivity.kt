@@ -27,6 +27,9 @@ class MainActivity : ComponentActivity() {
         ) {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 71)
         }
+        if (BuildConfig.DEBUG && intent?.getStringExtra("test_notify") != null) {
+            Notify.test(this)
+        }
         route.value = parse(intent)
         setContent {
             BzTheme {
@@ -38,6 +41,9 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        if (BuildConfig.DEBUG && intent?.getStringExtra("test_notify") != null) {
+            Notify.test(this)
+        }
         route.value = parse(intent)
     }
 

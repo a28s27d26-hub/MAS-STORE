@@ -176,7 +176,16 @@ object Notify {
             .setAutoCancel(true)
             .setContentIntent(pending(c, open))
             .build()
-        runCatching { nm.notify(id, n) }
+        runCatching { nm.notify(id, n) }.onFailure {
+            android.util.Log.e("MasNotify", "notify failed for " + id + ": " + it)
+        }.also {
+            android.util.Log.i("MasNotify", "posted " + id + " enabled=" + nm.areNotificationsEnabled())
+        }
+    }
+
+    fun test(c: Context) {
+        android.util.Log.i("MasNotify", "test notify, enabled=" + canPost(c))
+        post(c, 4999, "إشعار تجربة", "لو وصلت دي يبقى الإشعارات شغالة", "home")
     }
 
     fun installed(c: Context, name: String) {
