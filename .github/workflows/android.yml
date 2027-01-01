@@ -46,7 +46,7 @@ jobs:
         env:
           KS_PASS: ${{ secrets.KS_PASS }}
           KS_ALIAS: masstore
-        run: gradle --no-daemon --stacktrace :app:assembleStoreRelease :app:assembleAdminRelease
+        run: gradle --no-daemon --stacktrace :app:assembleStoreRelease :app:assembleAdminRelease :app:assembleStoreDebug :app:assembleAdminDebug
 
       - name: Collect APKs
         run: |
@@ -54,12 +54,21 @@ jobs:
           mkdir -p dist
           cp app/build/outputs/apk/store/release/app-store-release.apk dist/MAS-STORE-1.0.0.apk
           cp app/build/outputs/apk/admin/release/app-admin-release.apk dist/MAS-ADMIN-1.0.0.apk
-          ls -l dist
+          mkdir -p dist/debug
+          cp app/build/outputs/apk/store/debug/app-store-debug.apk dist/debug/MAS-STORE-debug.apk
+          cp app/build/outputs/apk/admin/debug/app-admin-debug.apk dist/debug/MAS-ADMIN-debug.apk
+          ls -l dist dist/debug
 
       - uses: actions/upload-artifact@v4
         with:
           name: apks
           path: dist/*.apk
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apks-debug
+          path: dist/debug/*.apk
           if-no-files-found: error
 
   shots:
@@ -77,6 +86,10 @@ jobs:
         with:
           name: apks
           path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: apks-debug
+          path: dist/debug
       - name: Run emulator
         uses: reactivecircus/android-emulator-runner@v2
         env:

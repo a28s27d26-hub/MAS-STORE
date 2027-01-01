@@ -52,10 +52,11 @@ fun monthAr(iso: String): String {
 }
 
 @Composable
-fun StoreApp(initialOpen: String? = null, initialApp: String? = null) {
+fun StoreApp(route: androidx.compose.runtime.MutableState<Route>) {
+    val first = route.value
     var tab by remember {
         mutableStateOf(
-            when (initialOpen) {
+            when (first.open) {
                 "search" -> 1
                 "downloads" -> 2
                 "developers" -> 3
@@ -64,9 +65,22 @@ fun StoreApp(initialOpen: String? = null, initialApp: String? = null) {
             }
         )
     }
-    var detail by remember { mutableStateOf(if (initialOpen == "detail") initialApp else null) }
-    var notifs by remember { mutableStateOf(initialOpen == "notifications") }
-    var updatesOnly by remember { mutableStateOf(initialOpen == "updates") }
+    var detail by remember { mutableStateOf(if (first.open == "detail") first.app else null) }
+    var notifs by remember { mutableStateOf(first.open == "notifications") }
+    var updatesOnly by remember { mutableStateOf(first.open == "updates") }
+
+    LaunchedEffect(route.value) {
+        when (route.value.open) {
+            "detail" -> detail = route.value.app
+            "updates" -> { updatesOnly = true; notifs = false }
+            "notifications" -> { notifs = true; updatesOnly = false }
+            "search" -> { tab = 1; detail = null }
+            "downloads" -> { tab = 2; detail = null }
+            "developers" -> { tab = 3; detail = null }
+            "account" -> { tab = 4; detail = null }
+            "home" -> { tab = 0; detail = null; notifs = false; updatesOnly = false }
+        }
+    }
 
     BackHandler(enabled = detail != null || notifs || updatesOnly) {
         when {

@@ -1,15 +1,22 @@
 package com.mas.store
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.mutableStateOf
 import androidx.core.content.ContextCompat
 
+/** Where an external intent wants the app to open. Used by notifications and by the screenshot run. */
+data class Route(val open: String?, val app: String?, val adminToken: String?)
+
 class MainActivity : ComponentActivity() {
+    private val route = mutableStateOf(Route(null, null, null))
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -20,13 +27,24 @@ class MainActivity : ComponentActivity() {
         ) {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 71)
         }
-        val debugToken = if (BuildConfig.DEBUG) intent?.getStringExtra("admin_token") else null
-        val open = intent?.getStringExtra("open")
-        val appId = intent?.getStringExtra("app")
+        route.value = parse(intent)
         setContent {
             BzTheme {
-                if (BuildConfig.IS_ADMIN) AdminApp(debugToken, open) else StoreApp(open, appId)
+                if (BuildConfig.IS_ADMIN) AdminApp(route) else StoreApp(route)
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        route.value = parse(intent)
+    }
+
+    private fun parse(i: Intent?): Route {
+        val open = i?.getStringExtra("open")
+        val app = i?.getStringExtra("app")
+        val token = if (BuildConfig.DEBUG) i?.getStringExtra("admin_token") else null
+        return Route(open, app, token)
     }
 }

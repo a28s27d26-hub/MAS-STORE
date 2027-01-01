@@ -77,20 +77,22 @@ object Admin {
 }
 
 @Composable
-fun AdminApp(debugToken: String? = null, initialOpen: String? = null) {
+fun AdminApp(route: androidx.compose.runtime.MutableState<Route>) {
     val ctx = LocalContext.current
     val prefs = Store.prefs(ctx)
-    var token by remember {
-        mutableStateOf(
-            if (debugToken != null) {
-                prefs.edit().putString("admin_token", debugToken).apply()
-                debugToken
-            } else prefs.getString("admin_token", null)
-        )
-    }
-    var tab by remember { mutableStateOf(if (initialOpen == "apps") 1 else 0) }
+    var token by remember { mutableStateOf(prefs.getString("admin_token", null)) }
+    var tab by remember { mutableStateOf(0) }
     var editId by remember { mutableStateOf<String?>(null) }
     var adding by remember { mutableStateOf(false) }
+
+    LaunchedEffect(route.value) {
+        val t = route.value.adminToken
+        if (t != null) {
+            prefs.edit().putString("admin_token", t).apply()
+            token = t
+        }
+        if (route.value.open == "apps") tab = 1
+    }
 
     LaunchedEffect(token) {
         Admin.token = token

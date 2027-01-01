@@ -164,7 +164,7 @@ object Notify {
     private fun post(c: Context, id: Int, title: String, body: String, open: String) {
         val nm = c.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(c, CHANNEL) else @Suppress("DEPRECATION") Notification.Builder(c)
-        val n = b.setSmallIcon(android.R.drawable.stat_sys_download_done)
+        val n = b.setSmallIcon(R.drawable.ic_stat_masa)
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(Notification.BigTextStyle().bigText(body))

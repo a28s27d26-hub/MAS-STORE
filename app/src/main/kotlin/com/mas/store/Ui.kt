@@ -115,7 +115,7 @@ fun Mark(letter: String, size: Float, radius: Float, font: Float, modifier: Modi
 }
 
 
-/** Store identity: a polished bronze diamond (logo 1 «ماسة») on a dark glass tile. */
+/** Store identity: logo 01 «ماسة» from the design package, on a dark glass tile. */
 @Composable
 fun DiamondMark(tile: Float = 32f, radius: Float = 9f) {
     Box(
@@ -126,23 +126,11 @@ fun DiamondMark(tile: Float = 32f, radius: Float = 9f) {
             .border(s(1f), Color(0x4DD8A86A), RoundedCornerShape(s(radius))),
         contentAlignment = Alignment.Center
     ) {
-        Canvas(Modifier.fillMaxSize().padding(s(tile * 0.16f))) {
-            val w = size.width
-            val h = size.height
-            val face = Path().apply {
-                moveTo(w * 0.5f, h * 0.02f)
-                lineTo(w * 0.86f, h * 0.34f)
-                lineTo(w * 0.5f, h * 0.98f)
-                lineTo(w * 0.14f, h * 0.34f)
-                close()
-            }
-            drawPath(face, Brush.linearGradient(listOf(Bz.c1, Bz.c2, Bz.c3, Bz.c4), start = Offset(w * 0.1f, 0f), end = Offset(w * 0.9f, h)))
-            drawLine(Color(0x66FFF3DD), Offset(w * 0.14f, h * 0.34f), Offset(w * 0.86f, h * 0.34f), strokeWidth = w * 0.05f)
-            drawLine(Color(0x4DFFF3DD), Offset(w * 0.32f, h * 0.34f), Offset(w * 0.5f, h * 0.98f), strokeWidth = w * 0.035f)
-            drawLine(Color(0x4DFFF3DD), Offset(w * 0.68f, h * 0.34f), Offset(w * 0.5f, h * 0.98f), strokeWidth = w * 0.035f)
-            drawLine(Color(0x59FFF3DD), Offset(w * 0.5f, h * 0.02f), Offset(w * 0.32f, h * 0.34f), strokeWidth = w * 0.03f)
-            drawLine(Color(0x59FFF3DD), Offset(w * 0.5f, h * 0.02f), Offset(w * 0.68f, h * 0.34f), strokeWidth = w * 0.03f)
-        }
+        androidx.compose.foundation.Image(
+            painter = androidx.compose.ui.res.painterResource(id = R.drawable.header_mark),
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize().padding(s(tile * 0.11f))
+        )
     }
 }
 

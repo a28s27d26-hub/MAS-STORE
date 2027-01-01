@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Notification small icon: white silhouette of the ماسة mark, 24dp. Android tints it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M8.9,4.9 L15.1,4.9 L16.6,8.6 L18.6,10.1 L18.6,10.7 L12,19.9 L5.4,10.7 L5.4,10.1 L7.4,8.6 Z" />
+</vector>

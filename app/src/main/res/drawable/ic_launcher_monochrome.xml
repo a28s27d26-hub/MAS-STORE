@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 13 themed-icon layer: same mark, 48dp tall, inside the 66dp safe circle. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M44.08,30 L63.92,30 L68.72,41.84 L75.12,46.64 L75.12,48.56 L54,78 L32.88,48.56 L32.88,46.64 L39.28,41.84 Z" />
+</vector>
