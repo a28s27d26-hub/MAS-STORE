@@ -23,6 +23,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import kotlinx.coroutines.launch
 
 @Composable
@@ -177,7 +179,7 @@ fun AppDetailScreen(appId: String, onBack: () -> Unit, onOpenUpdates: () -> Unit
                 items(shots.size) { i ->
                     coil.compose.AsyncImage(
                         model = shots[i],
-                        contentDescription = app.name,
+                        contentDescription = "shot" + (i + 1),
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
                             .width(s(128f))
@@ -239,6 +241,7 @@ fun AppDetailScreen(appId: String, onBack: () -> Unit, onOpenUpdates: () -> Unit
                     .clip(androidx.compose.foundation.shape.CircleShape)
                     .background(Color(0xCC1A1208))
                     .border(s(1f), Color(0x66D8A86A), androidx.compose.foundation.shape.CircleShape)
+                    .semantics { contentDescription = "close" }
                     .clickable { viewer = null },
                 contentAlignment = Alignment.Center
             ) {

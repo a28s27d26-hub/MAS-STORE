@@ -43,6 +43,23 @@ sleep 2
 adb shell am start -n com.mas.store/.MainActivity --es open detail --es app "$APP_ID" >/dev/null 2>&1
 sleep 6
 shot 03-app-detail
+# scroll to the screenshots row, capture it, then the full-screen viewer and its close
+for i in 1 2 3 4 5 6 7; do
+  if python3 scripts/ui.py find "shot1"; then break; fi
+  adb shell input swipe 540 1800 540 1100 300 >/dev/null 2>&1
+  sleep 2
+done
+shot 03a-app-shots
+python3 scripts/ui.py tap "shot1" || true
+sleep 3
+shot 03c-viewer
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true
+sleep 3
+shot 03d-viewer-closed
+adb shell input swipe 540 1100 540 2000 300 >/dev/null 2>&1
+sleep 1
+adb shell input swipe 540 1100 540 2000 300 >/dev/null 2>&1
+sleep 2
 adb shell input tap 540 2280 >/dev/null 2>&1
 sleep 12
 shot 03b-download-running
@@ -103,35 +120,33 @@ cap_alsalah() {
 cap_masareef() {
   adb shell monkey -p com.instinct.bitaqat -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
   sleep 9
-  adb shell input tap 540 868 >/dev/null 2>&1
+  python3 scripts/ui.py field "Mohamed" || true
   sleep 1
-  adb shell input text "Mohamed" >/dev/null 2>&1
+  python3 scripts/ui.py tap "التالي" || true
+  sleep 3
+  python3 scripts/ui.py field "8000" || true
   sleep 1
-  adb shell input keyevent 111 >/dev/null 2>&1
-  sleep 1
-  adb shell input tap 540 1082 >/dev/null 2>&1
-  sleep 5
+  python3 scripts/ui.py tap "التالي" || true
+  sleep 3
+  for i in 1 2 3; do python3 scripts/ui.py tap "التالي" || true; sleep 3; done
+  sleep 2
   shot app-masareef-1
-  n=2
-  for x in 340 550 750 930; do
-    adb shell input tap "$x" 2170 >/dev/null 2>&1
-    sleep 4
-    shot "app-masareef-$n"
-    n=$((n+1))
-  done
+  python3 scripts/ui.py tabs masareef || true
   adb shell am force-stop com.instinct.bitaqat >/dev/null 2>&1 || true
 }
 
 cap_horror() {
   adb shell monkey -p com.mohamed.horrorhouse -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
   sleep 12
-  adb shell input tap 1560 533 >/dev/null 2>&1
-  sleep 25
+  python3 scripts/ui.py tap "Got it" || true
+  sleep 4
+  python3 scripts/ui.py tap "إبدأ اللعب" || true
+  sleep 8
   shot app-horror-1
   n=2
   while [ $n -le 5 ]; do
-    adb shell input tap 1200 540 >/dev/null 2>&1
-    sleep 6
+    adb shell input tap 1200 700 >/dev/null 2>&1
+    sleep 7
     shot "app-horror-$n"
     n=$((n+1))
   done
