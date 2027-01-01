@@ -193,7 +193,7 @@ fun AppDetailScreen(appId: String, onBack: () -> Unit, onOpenUpdates: () -> Unit
                     .fillMaxWidth()
                     .height(s(52f))
                     .clickable {
-                        if (installedCode != null && installedCode >= app.versionCode) openApp(app.pkg)
+                        if (installedCode != null && installedCode >= app.versionCode) openApp(ctx, app.pkg)
                         else Downloads.start(ctx, app)
                     },
                 radius = 14f

@@ -76,6 +76,7 @@ fun StoreApp(initialOpen: String? = null, initialApp: String? = null) {
         }
     }
 
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     BzBackground {
         Column(Modifier.fillMaxSize()) {
             Box(
@@ -100,7 +101,7 @@ fun StoreApp(initialOpen: String? = null, initialApp: String? = null) {
                         onSeeAll = { tab = 1 }
                     )
                     tab == 1 -> SearchScreen(onOpen = { detail = it })
-                    tab == 2 -> DownloadsScreen(onOpen = { detail = it }, onOpenApp = { openApp(it) })
+                    tab == 2 -> DownloadsScreen(onOpen = { detail = it }, onOpenApp = { openApp(ctx, it) })
                     tab == 3 -> DevelopersScreen()
                     else -> AccountScreen(onUpdates = { updatesOnly = true })
                 }
@@ -122,9 +123,7 @@ fun StoreApp(initialOpen: String? = null, initialApp: String? = null) {
     }
 }
 
-@Composable
-fun openApp(pkg: String) {
-    val ctx = androidx.compose.ui.platform.LocalContext.current
+fun openApp(ctx: android.content.Context, pkg: String) {
     val i = ctx.packageManager.getLaunchIntentForPackage(pkg)
     if (i != null) {
         i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -135,11 +134,7 @@ fun openApp(pkg: String) {
 @Composable
 fun Header(onBell: () -> Unit, updatesCount: Int) {
     Row(Modifier.fillMaxWidth().height(s(48f)), verticalAlignment = Alignment.CenterVertically) {
-        Bronze(Modifier.size(s(32f)), s(9f)) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                BzText("M", 13f, FontWeight.Black, Bz.ink)
-            }
-        }
+        DiamondMark(32f, 9f)
         Spacer(Modifier.width(s(10f)))
         Column {
             BzText("برونز", 17f, FontWeight.Black, Bz.text, letterSpacing = -0.4f)

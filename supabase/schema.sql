@@ -78,12 +78,12 @@ grant select on apps to anon;
 grant select on reviews to anon;
 
 create or replace function _admin_ok(p_token text) returns boolean
-language sql security definer set search_path = public as $$
+language sql security definer set search_path = public, extensions as $$
   select exists(select 1 from admin_sessions where token = p_token);
 $$;
 
 create or replace function register_download(p_app uuid, p_device text, p_version int) returns void
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, extensions as $$
 begin
   insert into downloads(app_id, device_id, version_code) values (p_app, p_device, p_version)
   on conflict (app_id, device_id, version_code) do nothing;
@@ -93,13 +93,13 @@ begin
 end $$;
 
 create or replace function developer_request(p_name text, p_contact text, p_idea text) returns void
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, extensions as $$
 begin
   insert into developer_requests(name, contact, idea) values (p_name, p_contact, p_idea);
 end $$;
 
 create or replace function admin_bootstrap(p_key text) returns text
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, extensions as $$
 declare t text;
 begin
   if exists(select 1 from admin_keys) then return null; end if;
@@ -111,7 +111,7 @@ begin
 end $$;
 
 create or replace function admin_login(p_key text) returns text
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, extensions as $$
 declare t text;
 begin
   if not exists(select 1 from admin_keys where hash = encode(digest(p_key, 'sha256'), 'hex')) then
@@ -123,14 +123,14 @@ begin
 end $$;
 
 create or replace function admin_apps(p_token text) returns jsonb
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, extensions as $$
 begin
   if not _admin_ok(p_token) then raise exception 'unauthorized'; end if;
   return coalesce((select jsonb_agg(to_jsonb(a) order by a.created_at desc) from apps a), '[]'::jsonb);
 end $$;
 
 create or replace function admin_stats(p_token text) returns jsonb
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, extensions as $$
 declare v jsonb;
 begin
   if not _admin_ok(p_token) then raise exception 'unauthorized'; end if;
@@ -152,7 +152,7 @@ begin
 end $$;
 
 create or replace function admin_save_app(p_token text, p_app jsonb) returns jsonb
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, extensions as $$
 declare v_id uuid;
 begin
   if not _admin_ok(p_token) then raise exception 'unauthorized'; end if;
@@ -197,21 +197,21 @@ begin
 end $$;
 
 create or replace function admin_delete_app(p_token text, p_app uuid) returns void
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, extensions as $$
 begin
   if not _admin_ok(p_token) then raise exception 'unauthorized'; end if;
   delete from apps where id = p_app;
 end $$;
 
 create or replace function admin_dev_requests(p_token text) returns jsonb
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, extensions as $$
 begin
   if not _admin_ok(p_token) then raise exception 'unauthorized'; end if;
   return coalesce((select jsonb_agg(to_jsonb(d) order by d.created_at desc) from developer_requests d), '[]'::jsonb);
 end $$;
 
 create or replace function admin_downloads(p_token text, p_app uuid) returns jsonb
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, extensions as $$
 begin
   if not _admin_ok(p_token) then raise exception 'unauthorized'; end if;
   return coalesce((select jsonb_agg(jsonb_build_object('device', device_id, 'version', version_code, 'at', created_at) order by created_at desc)

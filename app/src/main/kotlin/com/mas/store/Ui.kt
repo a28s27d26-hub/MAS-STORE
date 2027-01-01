@@ -107,9 +107,41 @@ fun Pressable(
 /** Bronze monogram tile used for app icons when no picture is available. */
 @Composable
 fun Mark(letter: String, size: Float, radius: Float, font: Float, modifier: Modifier = Modifier) {
-    Bronze(modifier.size(s(size)), s(radius)) {
+    Bronze(modifier.size(s(size)), radius = radius) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             BzText(letter, font, FontWeight.Black, Bz.ink)
+        }
+    }
+}
+
+
+/** Store identity: a polished bronze diamond (logo 1 «ماسة») on a dark glass tile. */
+@Composable
+fun DiamondMark(tile: Float = 32f, radius: Float = 9f) {
+    Box(
+        Modifier
+            .size(s(tile))
+            .clip(RoundedCornerShape(s(radius)))
+            .background(Brush.linearGradient(listOf(Color(0xFF241708), Color(0xFF0E0905)), start = Offset(0f, 0f), end = Offset(60f, 120f)))
+            .border(s(1f), Color(0x4DD8A86A), RoundedCornerShape(s(radius))),
+        contentAlignment = Alignment.Center
+    ) {
+        Canvas(Modifier.fillMaxSize().padding(s(tile * 0.16f))) {
+            val w = size.width
+            val h = size.height
+            val face = Path().apply {
+                moveTo(w * 0.5f, h * 0.02f)
+                lineTo(w * 0.86f, h * 0.34f)
+                lineTo(w * 0.5f, h * 0.98f)
+                lineTo(w * 0.14f, h * 0.34f)
+                close()
+            }
+            drawPath(face, Brush.linearGradient(listOf(Bz.c1, Bz.c2, Bz.c3, Bz.c4), start = Offset(w * 0.1f, 0f), end = Offset(w * 0.9f, h)))
+            drawLine(Color(0x66FFF3DD), Offset(w * 0.14f, h * 0.34f), Offset(w * 0.86f, h * 0.34f), strokeWidth = w * 0.05f)
+            drawLine(Color(0x4DFFF3DD), Offset(w * 0.32f, h * 0.34f), Offset(w * 0.5f, h * 0.98f), strokeWidth = w * 0.035f)
+            drawLine(Color(0x4DFFF3DD), Offset(w * 0.68f, h * 0.34f), Offset(w * 0.5f, h * 0.98f), strokeWidth = w * 0.035f)
+            drawLine(Color(0x59FFF3DD), Offset(w * 0.5f, h * 0.02f), Offset(w * 0.32f, h * 0.34f), strokeWidth = w * 0.03f)
+            drawLine(Color(0x59FFF3DD), Offset(w * 0.5f, h * 0.02f), Offset(w * 0.68f, h * 0.34f), strokeWidth = w * 0.03f)
         }
     }
 }
@@ -127,10 +159,10 @@ fun SectionTitle(title: String, trailing: String? = null, modifier: Modifier = M
 }
 
 @Composable
-fun BzIcon(kind: String, size: Float, color: Color, modifier: Modifier = Modifier, filled: Boolean = false) {
-    Canvas(modifier.size(s(size))) {
-        val w = size.width
-        val h = size.height
+fun BzIcon(kind: String, sz: Float, color: Color, modifier: Modifier = Modifier, filled: Boolean = false) {
+    Canvas(modifier.size(s(sz))) {
+        val w = this.size.width
+        val h = this.size.height
         val stroke = Stroke(width = w * 0.095f, cap = StrokeCap.Round, join = StrokeJoin.Round)
         fun p(block: Path.() -> Unit): Path = Path().apply(block)
         when (kind) {

@@ -153,7 +153,7 @@ fun AdminLogin(onDone: (String) -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Spacer(Modifier.height(s(90f)))
-        Mark("M", 68f, 20f, 26f)
+        DiamondMark(68f, 20f)
         Spacer(Modifier.height(s(18f)))
         BzText("MAS ADMIN", 22f, FontWeight.Black, Bz.text, letterSpacing = -0.6f)
         Spacer(Modifier.height(s(6f)))
@@ -657,6 +657,7 @@ fun AdminDevs() {
 
 @Composable
 fun AdminAccount(onLogout: () -> Unit) {
+    val actx = androidx.compose.ui.platform.LocalContext.current
     Column(Modifier.fillMaxSize().padding(horizontal = s(16f)).verticalScroll(rememberScrollState())) {
         Spacer(Modifier.height(s(10f)))
         Row(Modifier.fillMaxWidth().height(s(48f)), verticalAlignment = Alignment.CenterVertically) {
@@ -664,7 +665,7 @@ fun AdminAccount(onLogout: () -> Unit) {
         }
         Glass(Modifier.fillMaxWidth(), radius = 20f) {
             Row(Modifier.padding(s(16f)), verticalAlignment = Alignment.CenterVertically) {
-                Mark("M", 46f, 14f, 18f)
+                DiamondMark(46f, 14f)
                 Spacer(Modifier.width(s(12f)))
                 Column {
                     BzText("MAS ADMIN", 14f, FontWeight.Black, Bz.text)
@@ -674,7 +675,7 @@ fun AdminAccount(onLogout: () -> Unit) {
             }
         }
         Spacer(Modifier.height(s(14f)))
-        AccountRow("تحديث البيانات", "الآن", { Admin.load(androidx.compose.ui.platform.LocalContext.current) })
+        AccountRow("تحديث البيانات", "الآن", { Admin.load(actx) })
         AccountRow("تسجيل الخروج", "", onLogout)
         Spacer(Modifier.height(s(24f)))
     }
