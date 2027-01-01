@@ -294,7 +294,7 @@ fun StoreHome(
             SectionTitle("مختارة", appsCount(selected.size))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(s(10f))) {
                 selected.forEach { a ->
-                    Tile(a, Modifier.weight(1f)) { onOpen(a.id) }
+                    Tile(a, Modifier.width(s(146f))) { onOpen(a.id) }
                 }
             }
         }

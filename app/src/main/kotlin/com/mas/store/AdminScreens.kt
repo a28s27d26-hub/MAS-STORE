@@ -246,7 +246,7 @@ fun AdminHome(onAdd: () -> Unit, onEdit: (String) -> Unit, onOpenDownloads: () -
             StatBlock(ar(String.format("%.1f", rating)), "التقييم", "من ٥", Modifier.weight(1f))
         }
         Spacer(Modifier.height(s(16f)))
-        Bars(series, apps)
+        Bars(series)
         SectionTitle("التطبيقات", ar(apps.size) + " تطبيق")
         apps.forEach { a ->
             AdminRow(a) { onEdit(a.id) }
@@ -290,11 +290,6 @@ fun Bars(series: JSONArray?, apps: List<App> = emptyList()) {
     val values = ArrayList<Float>()
     if (series != null) {
         for (i in 0 until series.length()) values.add(series.getJSONObject(i).optInt("c", 0).toFloat())
-    }
-    // A flat week reads as a broken chart: fall back to real per-app downloads.
-    if (values.sum() <= 1f && apps.isNotEmpty()) {
-        values.clear()
-        apps.sortedByDescending { it.downloads }.take(7).forEach { values.add(it.downloads.toFloat()) }
     }
     val max = (values.maxOrNull() ?: 0f).coerceAtLeast(1f)
     Row(
