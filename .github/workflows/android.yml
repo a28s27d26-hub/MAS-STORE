@@ -1,0 +1,130 @@
+name: MAS STORE APKs
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  SUPABASE_URL: https://swilkkirhaaxbzckoeql.supabase.co
+  SUPABASE_ANON: ${{ secrets.SUPABASE_ANON }}
+
+jobs:
+  build:
+    name: Build APKs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Restore signing key
+        run: |
+          set -euo pipefail
+          mkdir -p signing
+          echo "${{ secrets.KEYSTORE_B64 }}" | base64 -d > signing/mas-store.jks
+          ls -l signing/mas-store.jks
+
+      - name: Build
+        env:
+          KS_PASS: ${{ secrets.KS_PASS }}
+          KS_ALIAS: masstore
+        run: gradle --no-daemon --stacktrace :app:assembleStoreRelease :app:assembleAdminRelease
+
+      - name: Collect APKs
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp app/build/outputs/apk/store/release/app-store-release.apk dist/MAS-STORE-1.0.0.apk
+          cp app/build/outputs/apk/admin/release/app-admin-release.apk dist/MAS-ADMIN-1.0.0.apk
+          ls -l dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apks
+          path: dist/*.apk
+          if-no-files-found: error
+
+  shots:
+    name: Emulator screenshots
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: actions/download-artifact@v4
+        with:
+          name: apks
+          path: dist
+      - name: Run emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          ADMIN_KEY: ${{ secrets.ADMIN_KEY }}
+          SUPABASE_URL: ${{ env.SUPABASE_URL }}
+          SUPABASE_ANON: ${{ secrets.SUPABASE_ANON }}
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
+          script: bash scripts/shots.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: shots/
+          if-no-files-found: warn
+
+  release:
+    name: Publish release
+    needs: [ build, shots ]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: apks
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: screenshots
+          path: shots
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="v1.0.0"
+          SHOTS=$(find shots -name '*.png' | sort | tr '\n' ' ')
+          gh release delete "$TAG" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag >/dev/null 2>&1 || true
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" \
+            --title "MAS STORE 1.0.0 — برونز" \
+            --notes "متجر ماس ستور (برونز) — الإصدار 1.0.0
+
+          - MAS-STORE-1.0.0.apk — تطبيق المتجر
+          - MAS-ADMIN-1.0.0.apk — تطبيق الأدمن
+
+          أندرويد 8 وأحدث. افتح الملف واسمح بالتثبيت من مصدر غير معروف." \
+            dist/MAS-STORE-1.0.0.apk dist/MAS-ADMIN-1.0.0.apk $SHOTS
