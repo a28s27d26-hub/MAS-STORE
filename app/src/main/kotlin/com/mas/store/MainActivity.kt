@@ -20,8 +20,11 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        Store.boot(this)
-        Background.schedule(this)
+        // Only the store app watches the catalogue; the admin app must not post store notifications.
+        if (!BuildConfig.IS_ADMIN) {
+            Store.boot(this)
+            Background.schedule(this)
+        }
         if (Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
