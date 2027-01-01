@@ -1,0 +1,299 @@
+package com.mas.store
+
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
+
+@Composable
+fun BzText(
+    text: String,
+    size: Float,
+    weight: FontWeight = FontWeight.Normal,
+    color: Color = Bz.text,
+    letterSpacing: Float = 0f,
+    align: TextAlign? = null,
+    maxLines: Int = 1,
+    lineHeight: Float = 0f,
+    modifier: Modifier = Modifier
+) {
+    Text(
+        text = text,
+        modifier = modifier,
+        color = color,
+        fontSize = ts(size),
+        fontWeight = weight,
+        letterSpacing = ts(letterSpacing),
+        textAlign = align,
+        maxLines = maxLines,
+        overflow = TextOverflow.Ellipsis,
+        lineHeight = if (lineHeight > 0f) ts(lineHeight) else TextUnit.Unspecified,
+        fontFamily = Cairo
+    )
+}
+
+@Composable
+fun Glass(
+    modifier: Modifier = Modifier,
+    radius: Float = 22f,
+    border: Color = Bz.line,
+    content: @Composable BoxScope.() -> Unit
+) {
+    Box(
+        modifier
+            .clip(RoundedCornerShape(s(radius)))
+            .background(glassBrush(300f, 700f))
+            .border(s(1f), border, RoundedCornerShape(s(radius))),
+        content = content
+    )
+}
+
+@Composable
+fun Bronze(
+    modifier: Modifier = Modifier,
+    radius: Float = 12f,
+    content: @Composable BoxScope.() -> Unit
+) {
+    Box(
+        modifier
+            .clip(RoundedCornerShape(s(radius)))
+            .background(bronzeBrush(300f, 400f)),
+        content = content
+    )
+}
+
+@Composable
+fun Pressable(
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+    content: @Composable () -> Unit
+) {
+    val src = remember { MutableInteractionSource() }
+    val pressed by src.collectIsPressedAsState()
+    val sc by animateFloatAsState(if (pressed) 0.975f else 1f, label = "press")
+    Box(
+        modifier
+            .scale(sc)
+            .clickable(interactionSource = src, indication = null, onClick = onClick)
+    ) { content() }
+}
+
+/** Bronze monogram tile used for app icons when no picture is available. */
+@Composable
+fun Mark(letter: String, size: Float, radius: Float, font: Float, modifier: Modifier = Modifier) {
+    Bronze(modifier.size(s(size)), s(radius)) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            BzText(letter, font, FontWeight.Black, Bz.ink)
+        }
+    }
+}
+
+@Composable
+fun SectionTitle(title: String, trailing: String? = null, modifier: Modifier = Modifier) {
+    Row(
+        modifier.fillMaxWidth().padding(horizontal = s(2f)).padding(top = s(18f), bottom = s(6f)),
+        verticalAlignment = Alignment.Bottom
+    ) {
+        BzText(title, 11f, FontWeight.Black, Bz.dim, letterSpacing = 2.4f)
+        Spacer(Modifier.weight(1f))
+        if (trailing != null) BzText(trailing, 9.5f, FontWeight.Bold, Bz.gold)
+    }
+}
+
+@Composable
+fun BzIcon(kind: String, size: Float, color: Color, modifier: Modifier = Modifier, filled: Boolean = false) {
+    Canvas(modifier.size(s(size))) {
+        val w = size.width
+        val h = size.height
+        val stroke = Stroke(width = w * 0.095f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        fun p(block: Path.() -> Unit): Path = Path().apply(block)
+        when (kind) {
+            "home" -> drawPath(p {
+                moveTo(w * 0.14f, h * 0.45f); lineTo(w * 0.5f, h * 0.15f); lineTo(w * 0.86f, h * 0.45f)
+                lineTo(w * 0.86f, h * 0.84f); lineTo(w * 0.14f, h * 0.84f); close()
+            }, color, style = stroke)
+            "search" -> {
+                drawCircle(color, radius = w * 0.29f, center = Offset(w * 0.46f, h * 0.46f), style = stroke)
+                drawLine(color, Offset(w * 0.68f, h * 0.68f), Offset(w * 0.86f, h * 0.86f), strokeWidth = w * 0.095f, cap = StrokeCap.Round)
+            }
+            "dl" -> {
+                drawLine(color, Offset(w * 0.5f, h * 0.15f), Offset(w * 0.5f, h * 0.6f), strokeWidth = w * 0.095f, cap = StrokeCap.Round)
+                drawPath(p {
+                    moveTo(w * 0.33f, h * 0.44f); lineTo(w * 0.5f, h * 0.61f); lineTo(w * 0.67f, h * 0.44f)
+                }, color, style = stroke)
+                drawPath(p {
+                    moveTo(w * 0.18f, h * 0.72f); lineTo(w * 0.18f, h * 0.8f)
+                    lineTo(w * 0.82f, h * 0.8f); lineTo(w * 0.82f, h * 0.72f)
+                }, color, style = stroke)
+            }
+            "code" -> {
+                drawPath(p {
+                    moveTo(w * 0.36f, h * 0.75f); lineTo(w * 0.17f, h * 0.5f); lineTo(w * 0.36f, h * 0.25f)
+                }, color, style = stroke)
+                drawPath(p {
+                    moveTo(w * 0.64f, h * 0.25f); lineTo(w * 0.83f, h * 0.5f); lineTo(w * 0.64f, h * 0.75f)
+                }, color, style = stroke)
+            }
+            "user" -> {
+                drawCircle(color, radius = w * 0.19f, center = Offset(w * 0.5f, h * 0.35f), style = stroke)
+                drawPath(p {
+                    moveTo(w * 0.19f, h * 0.86f)
+                    cubicTo(w * 0.24f, h * 0.63f, w * 0.4f, h * 0.6f, w * 0.5f, h * 0.6f)
+                    cubicTo(w * 0.6f, h * 0.6f, w * 0.76f, h * 0.63f, w * 0.81f, h * 0.86f)
+                }, color, style = stroke)
+            }
+            "bell" -> {
+                drawPath(p {
+                    moveTo(w * 0.26f, h * 0.66f)
+                    cubicTo(w * 0.33f, h * 0.6f, w * 0.32f, h * 0.42f, w * 0.34f, h * 0.36f)
+                    cubicTo(w * 0.38f, h * 0.2f, w * 0.62f, h * 0.2f, w * 0.66f, h * 0.36f)
+                    cubicTo(w * 0.68f, h * 0.42f, w * 0.67f, h * 0.6f, w * 0.74f, h * 0.66f)
+                    close()
+                }, color, style = stroke)
+                drawPath(p {
+                    moveTo(w * 0.43f, h * 0.79f)
+                    cubicTo(w * 0.46f, h * 0.85f, w * 0.54f, h * 0.85f, w * 0.57f, h * 0.79f)
+                }, color, style = stroke)
+            }
+            "plus" -> {
+                drawLine(color, Offset(w * 0.5f, h * 0.22f), Offset(w * 0.5f, h * 0.78f), w * 0.1f, StrokeCap.Round)
+                drawLine(color, Offset(w * 0.22f, h * 0.5f), Offset(w * 0.78f, h * 0.5f), w * 0.1f, StrokeCap.Round)
+            }
+            "chev" -> drawPath(p {
+                moveTo(w * 0.62f, h * 0.24f); lineTo(w * 0.36f, h * 0.5f); lineTo(w * 0.62f, h * 0.76f)
+            }, color, style = stroke)
+            "chevleft" -> drawPath(p {
+                moveTo(w * 0.38f, h * 0.24f); lineTo(w * 0.64f, h * 0.5f); lineTo(w * 0.38f, h * 0.76f)
+            }, color, style = stroke)
+            "star" -> {
+                val path = p {
+                    moveTo(w * 0.5f, h * 0.14f); lineTo(w * 0.61f, h * 0.39f); lineTo(w * 0.88f, h * 0.42f)
+                    lineTo(w * 0.68f, h * 0.6f); lineTo(w * 0.74f, h * 0.86f); lineTo(w * 0.5f, h * 0.73f)
+                    lineTo(w * 0.26f, h * 0.86f); lineTo(w * 0.32f, h * 0.6f); lineTo(w * 0.12f, h * 0.42f)
+                    lineTo(w * 0.39f, h * 0.39f); close()
+                }
+                drawPath(path, color, style = if (filled) androidx.compose.ui.graphics.drawscope.Fill else stroke)
+            }
+            "chart" -> {
+                drawLine(color, Offset(w * 0.14f, h * 0.16f), Offset(w * 0.14f, h * 0.84f), w * 0.09f, StrokeCap.Round)
+                drawLine(color, Offset(w * 0.14f, h * 0.84f), Offset(w * 0.86f, h * 0.84f), w * 0.09f, StrokeCap.Round)
+                drawLine(color, Offset(w * 0.34f, h * 0.72f), Offset(w * 0.34f, h * 0.52f), w * 0.1f, StrokeCap.Round)
+                drawLine(color, Offset(w * 0.53f, h * 0.72f), Offset(w * 0.53f, h * 0.34f), w * 0.1f, StrokeCap.Round)
+                drawLine(color, Offset(w * 0.72f, h * 0.72f), Offset(w * 0.72f, h * 0.44f), w * 0.1f, StrokeCap.Round)
+            }
+            "check" -> drawPath(p {
+                moveTo(w * 0.2f, h * 0.52f); lineTo(w * 0.42f, h * 0.74f); lineTo(w * 0.8f, h * 0.28f)
+            }, color, style = stroke)
+            "play" -> drawPath(p {
+                moveTo(w * 0.3f, h * 0.18f); lineTo(w * 0.82f, h * 0.5f); lineTo(w * 0.3f, h * 0.82f); close()
+            }, color, style = androidx.compose.ui.graphics.drawscope.Fill)
+            "edit" -> {
+                drawPath(p {
+                    moveTo(w * 0.16f, h * 0.84f); lineTo(w * 0.3f, h * 0.8f); lineTo(w * 0.78f, h * 0.32f)
+                    lineTo(w * 0.62f, h * 0.16f); lineTo(w * 0.14f, h * 0.64f); close()
+                }, color, style = stroke)
+            }
+            "trash" -> {
+                drawPath(p {
+                    moveTo(w * 0.22f, h * 0.28f); lineTo(w * 0.78f, h * 0.28f)
+                }, color, style = stroke)
+                drawPath(p {
+                    moveTo(w * 0.3f, h * 0.28f); lineTo(w * 0.34f, h * 0.86f); lineTo(w * 0.66f, h * 0.86f); lineTo(w * 0.7f, h * 0.28f)
+                }, color, style = stroke)
+            }
+            "back" -> drawPath(p {
+                moveTo(w * 0.62f, h * 0.2f); lineTo(w * 0.32f, h * 0.5f); lineTo(w * 0.62f, h * 0.8f)
+            }, color, style = stroke)
+        }
+    }
+}
+
+@Composable
+fun NavItem(kind: String, label: String, selected: Boolean, onClick: () -> Unit) {
+    Column(
+        Modifier.width(s(64f)).clickable(onClick = onClick),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        BzIcon(kind, 20f, if (selected) Bz.gold else Color(0x4DF2E7D6))
+        Spacer(Modifier.height(s(5f)))
+        BzText(label, 9f, FontWeight.Bold, if (selected) Bz.gold else Color(0x4DF2E7D6), align = TextAlign.Center)
+    }
+}
+
+@Composable
+fun BottomBar(items: List<Triple<String, String, String>>, selected: Int, onSelect: (Int) -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .height(s(84f))
+            .background(Color(0xF0070503))
+            .border(0.6.dp, Color(0x3DD8A86A))
+            .padding(top = s(14f), bottom = s(12f)),
+        horizontalArrangement = Arrangement.SpaceEvenly,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        items.forEachIndexed { i, it ->
+            NavItem(it.first, it.second, selected == i) { onSelect(i) }
+        }
+    }
+}
+
+@Composable
+fun Pill(text: String, color: Color = Bz.gold, bg: Color = Color(0x1FD8A86A)) {
+    Box(
+        Modifier
+            .clip(RoundedCornerShape(s(20f)))
+            .background(bg)
+            .padding(horizontal = s(9f), vertical = s(4f))
+    ) { BzText(text, 9f, FontWeight.Black, color, letterSpacing = 0.6f) }
+}
+
+@Composable
+fun Dot(color: Color = Bz.gold, size: Float = 5f) {
+    Canvas(Modifier.size(s(size))) { drawCircle(color, radius = size.width / 2f) }
+}
+
+@Composable
+fun ProgressBar(progress: Float, modifier: Modifier = Modifier) {
+    Box(
+        modifier
+            .fillMaxWidth()
+            .height(s(4f))
+            .clip(RoundedCornerShape(s(4f)))
+            .background(Color(0x33FFE8C8))
+    ) {
+        Box(
+            Modifier
+                .fillMaxHeight()
+                .fillMaxWidth(progress.coerceIn(0f, 1f))
+                .clip(RoundedCornerShape(s(4f)))
+                .background(bronzeBrush(300f, 8f))
+        )
+    }
+}
