@@ -18,6 +18,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -132,7 +133,10 @@ fun BzBackground(modifier: Modifier = Modifier, content: @Composable () -> Unit)
 fun BzTheme(content: @Composable () -> Unit) {
     val w = LocalConfiguration.current.screenWidthDp.toFloat()
     val scale = if (w <= 0f) 1f else w / DESIGN_W
-    CompositionLocalProvider(LocalS provides scale) {
+    CompositionLocalProvider(
+        LocalS provides scale,
+        androidx.compose.ui.platform.LocalLayoutDirection provides LayoutDirection.Rtl
+    ) {
         MaterialTheme(
             colorScheme = darkColorScheme(
                 background = Bz.bg,

@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -42,6 +43,7 @@ fun BzText(
     align: TextAlign? = null,
     maxLines: Int = 1,
     lineHeight: Float = 0f,
+    latin: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     Text(
@@ -55,7 +57,7 @@ fun BzText(
         maxLines = maxLines,
         overflow = TextOverflow.Ellipsis,
         lineHeight = if (lineHeight > 0f) ts(lineHeight) else TextUnit.Unspecified,
-        fontFamily = Cairo
+        fontFamily = if (latin) FontFamily.SansSerif else Cairo
     )
 }
 

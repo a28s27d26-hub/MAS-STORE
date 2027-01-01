@@ -162,8 +162,8 @@ fun Header(onBell: () -> Unit, updatesCount: Int) {
         DiamondMark(32f, 9f)
         Spacer(Modifier.width(s(10f)))
         Column {
-            BzText("برونز", 17f, FontWeight.Black, Bz.text, letterSpacing = -0.4f)
-            BzText("MAS BRONZE", 8f, FontWeight.Bold, Color(0x6BF2E7D6), letterSpacing = 2.4f)
+            BzText("ماس ستور", 17f, FontWeight.Black, Bz.text, letterSpacing = -0.4f)
+            BzText("MAS STORE", 8f, FontWeight.Bold, Color(0x6BF2E7D6), letterSpacing = 2.4f, latin = true)
         }
         Spacer(Modifier.weight(1f))
         Box(

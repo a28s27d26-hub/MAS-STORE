@@ -47,11 +47,11 @@ fun BackRow(title: String, subtitle: String, onBack: () -> Unit) {
         Modifier.fillMaxWidth().height(s(38f)).clickable(onClick = onBack),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        BzText(subtitle, 9f, FontWeight.Bold, Color(0x6BF2E7D6), letterSpacing = 2.2f)
-        Spacer(Modifier.weight(1f))
-        BzText(title, 9f, FontWeight.Bold, Color(0x6BF2E7D6), letterSpacing = 2.2f)
+        BzIcon("chevleft", 12f, Color(0x8CF2E7D6))
         Spacer(Modifier.width(s(6f)))
-        BzIcon("chev", 12f, Color(0x8CF2E7D6))
+        BzText(title, 9f, FontWeight.Bold, Color(0x6BF2E7D6), letterSpacing = 2.2f)
+        Spacer(Modifier.weight(1f))
+        BzText(subtitle, 9f, FontWeight.Bold, Color(0x6BF2E7D6), letterSpacing = 2.2f)
     }
 }
 
