@@ -70,6 +70,10 @@ adb shell am start -n com.mas.store/.MainActivity --es open account >/dev/null 2
 sleep 5
 shot 10-account
 
+# the admin key may have been cleared after the last delivery; recreate it before logging in
+curl -sS -X POST "$SUPABASE_URL/rest/v1/rpc/admin_bootstrap" \
+  -H "apikey: $SUPABASE_ANON" -H "Authorization: Bearer $SUPABASE_ANON" -H "Content-Type: application/json" \
+  -d "{\"p_key\":\"$ADMIN_KEY\"}" > /dev/null
 TOKEN=$(curl -sS -X POST "$SUPABASE_URL/rest/v1/rpc/admin_login" \
   -H "apikey: $SUPABASE_ANON" -H "Authorization: Bearer $SUPABASE_ANON" -H "Content-Type: application/json" \
   -d "{\"p_key\":\"$ADMIN_KEY\"}" | tr -d '"')
