@@ -44,6 +44,8 @@ fun NeoRoot(route: MutableState<Route>) {
     // routes are how notifications and the screenshot run ask for a screen
     LaunchedEffect(route.value) {
         val r = route.value
+        // any deep link except the auth screens leaves the auth screen behind
+        if (r.open != "signup" && r.open != "signin" && r.open != null) auth = null
         when (r.open) {
             "detail", "viewer" -> if (!r.app.isNullOrBlank()) detail = r.app
             "downloads" -> { tab = 2; detail = null }
