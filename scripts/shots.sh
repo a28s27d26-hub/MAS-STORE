@@ -255,8 +255,8 @@ adb shell appops set com.mas.store REQUEST_INSTALL_PACKAGES allow >/dev/null 2>&
 tap_text "تثبيت" || adb shell input tap 940 690
 sleep 2
 shot 11b-detail-downloading
-for i in 1 2 3 4 5 6; do
-  sleep 6
+for i in $(seq 1 24); do
+  sleep 10
   dump_ui
   if grep -q "اضغط للتثبيت" /tmp/ui.xml; then echo "ready state after $i"; break; fi
 done

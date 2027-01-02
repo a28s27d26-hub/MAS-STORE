@@ -48,7 +48,7 @@ object Neo {
     val accentDeep: Color get() = if (dark) Color(0xFF4C6BE7) else Color(0xFF2F4BC7)
     val onAccent: Color get() = Color(0xFFFFFFFF)
     /** a raised surface: the same family as the background, one step lighter */
-    val raised: Color get() = if (dark) Color(0xFF343943) else Color(0xFFF4F7FC)
+    val raised: Color get() = if (dark) Color(0xFF373C48) else Color(0xFFF4F7FC)
     /** a well: pressed into the background, one step darker */
     val sunken: Color get() = if (dark) Color(0xFF23262C) else Color(0xFFDCE1EA)
     val light: Color get() = if (dark) Color(0xFF4E5666) else Color(0xFFFFFFFF)
