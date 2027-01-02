@@ -301,6 +301,31 @@ fun InstallButton(app: App, lead: Boolean = true) {
         State.NEED_PERMISSION -> t("install")
         State.ERROR -> t("retry")
     }
+    // while it downloads the same button is the cancel action and fills up like water
+    if (st == State.DOWNLOADING || st == State.WAITING) {
+        val p = (Downloads.map[app.id]?.progress ?: 0f).coerceIn(0f, 1f)
+        val shape = RoundedCornerShape(12.dp)
+        Box(Modifier.width(68.dp).height(32.dp)) {
+            NeoInset(Modifier.fillMaxSize(), radius = 12f) {}
+            Box(Modifier.fillMaxSize().clip(shape)) {
+                Box(
+                    Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(p)
+                        .background(Brush.verticalGradient(listOf(Neo.accent, Neo.accentDeep)))
+                )
+            }
+            Box(
+                Modifier.fillMaxSize().clip(shape).clickable { Downloads.cancel(ctx, app.id) },
+                contentAlignment = Alignment.Center
+            ) {
+                if (p > 0.45f) {
+                    NText(ar((p * 100).toInt()) + "٪", 11.5f, Neo.onAccent, FontWeight.Bold)
+                } else {
+                    NText(ar((p * 100).toInt()) + "٪", 11.5f, Neo.accent, FontWeight.Bold)
+                }
+            }
+        }
+        return
+    }
     val primary = st == State.INSTALL && lead
     val mod = Modifier.width(68.dp).height(32.dp)
     val act = {
