@@ -41,6 +41,19 @@ fun NeoRoot(route: MutableState<Route>) {
     var seeAll by remember { mutableStateOf<Int?>(null) }
 
     Neo.syncSystem(ctx)
+    // routes are how notifications and the screenshot run ask for a screen
+    LaunchedEffect(route.value) {
+        val r = route.value
+        when (r.open) {
+            "detail", "viewer" -> if (!r.app.isNullOrBlank()) detail = r.app
+            "downloads" -> { tab = 2; detail = null }
+            "account" -> { tab = 3; detail = null }
+            "games" -> { tab = 1; detail = null }
+            "home" -> { tab = 0; detail = null }
+            "signup" -> auth = "signup"
+            "signin" -> auth = "signin"
+        }
+    }
     LaunchedEffect(Unit) {
         if (Acc.profile == null && !Store.prefs(ctx).getBoolean("asked_account", false)) {
             auth = "signup"

@@ -34,6 +34,9 @@ class MainActivity : ComponentActivity() {
         if (BuildConfig.DEBUG && intent?.getStringExtra("test_notify") != null) {
             Notify.test(this)
         }
+        // screenshot hooks: --es theme light|dark  --es lang en|ar
+        intent?.getStringExtra("theme")?.let { if (it == "light") Neo.setDark(this, false) else if (it == "dark") Neo.setDark(this, true) }
+        intent?.getStringExtra("lang")?.let { Neo.setLang(this, it) }
         route.value = parse(intent)
         setContent {
             BzTheme {

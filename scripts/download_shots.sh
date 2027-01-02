@@ -68,7 +68,7 @@ sleep 2
 # 2. he taps install while the permission is still off: the store asks for it and remembers the app
 adb shell am start -n com.mas.store/.MainActivity --es open detail --es app "$APP_ID" >/dev/null 2>&1
 sleep 6
-adb shell input tap 540 2280 >/dev/null 2>&1
+tap_text "تثبيت" || tap_text "Install" || adb shell input tap 540 2280 >/dev/null 2>&1
 sleep 4
 shot 15b-install-needs-permission
 echo "=== MasDl log ==="
