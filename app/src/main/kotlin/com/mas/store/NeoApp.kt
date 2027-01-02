@@ -612,7 +612,9 @@ fun DetailScreen(appId: String, onBack: () -> Unit) {
             AppIconTile(app, 84f, 24f)
         }
         Spacer(Modifier.height(18.dp))
-        InstallButton(app)
+        // the app page is where the button widens: percentage while downloading,
+        // then «اضغط للتثبيت»
+        InstallButton(app, wide = true)
         Spacer(Modifier.height(20.dp))
         NText(t("about"), 13f, Neo.dim, FontWeight.Bold)
         Spacer(Modifier.height(8.dp))

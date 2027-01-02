@@ -50,7 +50,7 @@ fun countLabel(n: Int): String {
 fun ratingLabel(r: Double): String = ar(String.format(java.util.Locale.US, "%.1f", if (r <= 0.0) 4.8 else r))
 
 /** Where the app stands right now, from the device and the live download map. */
-enum class State { INSTALL, UPDATE, OPEN, DOWNLOADING, WAITING, NEED_PERMISSION, ERROR }
+enum class State { INSTALL, UPDATE, OPEN, DOWNLOADING, WAITING, READY, NEED_PERMISSION, ERROR }
 
 fun appState(app: App): State {
     val d = Downloads.map[app.id]?.state
@@ -60,6 +60,7 @@ fun appState(app: App): State {
         d == "error" -> State.ERROR
         d == "downloading" || d == "installing" -> State.DOWNLOADING
         d == "waiting" -> State.WAITING
+        d == "ready" -> State.READY
         inst != null && inst < app.versionCode -> State.UPDATE
         inst != null -> State.OPEN
         else -> State.INSTALL
@@ -289,38 +290,46 @@ fun AppIconTile(app: App, size: Float, radius: Float) {
 }
 
 @Composable
-fun InstallButton(app: App, lead: Boolean = true) {
+fun InstallButton(app: App, lead: Boolean = true, wide: Boolean = false) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val st = appState(app)
+    val p = (Downloads.map[app.id]?.progress ?: 0f).coerceIn(0f, 1f)
+    // the percentage reads in English with Latin digits, like the size
+    val pct = "\u200E" + String.format(java.util.Locale.US, "%d", (p * 100).toInt()) + "%"
     val label = when (st) {
         State.INSTALL -> t("install")
         State.UPDATE -> t("update")
         State.OPEN -> t("open")
-        State.DOWNLOADING -> ar(((Downloads.map[app.id]?.progress ?: 0f) * 100).toInt()) + "٪"
-        State.WAITING -> t("waiting")
+        State.DOWNLOADING, State.WAITING -> pct
+        State.READY -> if (wide) t("tap_install") else t("install")
         State.NEED_PERMISSION -> t("install")
         State.ERROR -> t("retry")
     }
-    // while it downloads the same button is the cancel action and fills up like water
-    if (st == State.DOWNLOADING || st == State.WAITING) {
-        val p = (Downloads.map[app.id]?.progress ?: 0f).coerceIn(0f, 1f)
+    // while it downloads the same button is the cancel action and fills up like water;
+    // on the app page it widens for the percentage and for «اضغط للتثبيت»
+    if (st == State.DOWNLOADING || st == State.WAITING || st == State.READY) {
+        val fill = if (st == State.READY) 1f else p
+        val w = if (wide) 95.dp else 68.dp
         val shape = RoundedCornerShape(12.dp)
-        Box(Modifier.width(68.dp).height(32.dp)) {
+        Box(Modifier.width(w).height(32.dp)) {
             NeoInset(Modifier.fillMaxSize(), radius = 12f) {}
             Box(Modifier.fillMaxSize().clip(shape)) {
                 Box(
-                    Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(p)
+                    Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(fill)
                         .background(Brush.verticalGradient(listOf(Neo.accent, Neo.accentDeep)))
                 )
             }
             Box(
-                Modifier.fillMaxSize().clip(shape).clickable { Downloads.cancel(ctx, app.id) },
+                Modifier.fillMaxSize().clip(shape).clickable {
+                    if (st == State.READY) Downloads.installReady(ctx, app.id)
+                    else Downloads.cancel(ctx, app.id)
+                },
                 contentAlignment = Alignment.Center
             ) {
-                if (p > 0.45f) {
-                    NText(ar((p * 100).toInt()) + "٪", 11.5f, Neo.onAccent, FontWeight.Bold)
-                } else {
-                    NText(ar((p * 100).toInt()) + "٪", 11.5f, Neo.accent, FontWeight.Bold)
+                when {
+                    st == State.READY -> NText(label, if (wide) 12.5f else 11.5f, Neo.onAccent, FontWeight.Bold, maxLines = 1)
+                    fill > 0.45f -> NText(label, if (wide) 13f else 11.5f, Neo.onAccent, FontWeight.Bold)
+                    else -> NText(label, if (wide) 13f else 11.5f, Neo.accent, FontWeight.Bold)
                 }
             }
         }
@@ -332,14 +341,13 @@ fun InstallButton(app: App, lead: Boolean = true) {
         when (st) {
             State.OPEN -> openApp(ctx, app.pkg)
             State.NEED_PERMISSION -> Downloads.openInstallSettings(ctx)
-            State.DOWNLOADING, State.WAITING -> Unit
+            State.READY -> Downloads.installReady(ctx, app.id)
             else -> Downloads.start(ctx, app)
         }
     }
     if (primary) {
         NeoPrimary(mod, radius = 12f, onClick = act, label = label, size = 11.5f)
     } else {
-        NeoQuiet(mod, radius = 12f, onClick = act, label = label, size = 11.5f,
-            tint = if (st == State.DOWNLOADING || st == State.WAITING) Neo.dim else Neo.accent)
+        NeoQuiet(mod, radius = 12f, onClick = act, label = label, size = 11.5f, tint = Neo.accent)
     }
 }

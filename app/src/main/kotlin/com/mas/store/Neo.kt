@@ -137,9 +137,9 @@ fun NeoPanel(
                 width = 1.dp,
                 brush = Brush.linearGradient(
                     listOf(
-                        Neo.light.copy(alpha = if (Neo.dark) 0.85f else 1f),
+                        Neo.light.copy(alpha = if (Neo.dark) 0.28f else 0.9f),
                         Neo.raised,
-                        Neo.shade.copy(alpha = if (Neo.dark) 0.75f else 0.9f)
+                        Neo.shade.copy(alpha = if (Neo.dark) 0.30f else 0.55f)
                     )
                 ),
                 shape = shape
@@ -164,9 +164,9 @@ fun NeoInset(
                 width = 1.dp,
                 brush = Brush.linearGradient(
                     listOf(
-                        Neo.shade.copy(alpha = if (Neo.dark) 1f else 0.8f),
+                        Neo.shade.copy(alpha = if (Neo.dark) 0.55f else 0.7f),
                         Neo.sunken,
-                        Neo.light.copy(alpha = if (Neo.dark) 0.45f else 0.85f)
+                        Neo.light.copy(alpha = if (Neo.dark) 0.22f else 0.8f)
                     )
                 ),
                 shape = shape

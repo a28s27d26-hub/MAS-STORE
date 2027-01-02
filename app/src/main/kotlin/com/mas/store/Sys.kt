@@ -99,6 +99,17 @@ object Downloads {
             .onFailure { map[app.id] = Dl(0f, "error", "تعذر بدء التحميل") }
     }
 
+    /** The apk is on disk and waits for his tap on «اضغط للتثبيت». */
+    fun markReady(id: String, name: String, file: File) {
+        ready[id] = name to file
+        map[id] = Dl(1f, "ready")
+    }
+
+    fun installReady(ctx: Context, id: String) {
+        val v = ready[id] ?: return
+        install(ctx, id, v.first, v.second)
+    }
+
     fun cancel(ctx: Context, id: String) {
         cancelFlags[id] = true
         runCatching {
@@ -283,10 +294,10 @@ class DownloadService : Service() {
                     }
                 }
                 if (Downloads.isCancelled(id)) throw RuntimeException("cancelled")
-                withContext(Dispatchers.Main) { Downloads.map[id] = Dl(1f, "installing") }
-                build(id, name, 1f, "جارٍ فتح المثبّت…")
                 runCatching { Repo.registerDownloadById(id, Store.deviceId, intent.getIntExtra("version", 0)) }
-                withContext(Dispatchers.Main) { Downloads.install(this@DownloadService, id, name, file) }
+                // the download ends here: the button becomes «اضغط للتثبيت» and he taps it himself
+                withContext(Dispatchers.Main) { Downloads.markReady(id, name, file) }
+                build(id, name, 1f, "خلص التحميل — اضغط للتثبيت")
             } catch (e: Exception) {
                 val cancelled = Downloads.isCancelled(id) || (e.message ?: "") == "cancelled"
                 withContext(Dispatchers.Main) {
