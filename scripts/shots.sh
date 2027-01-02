@@ -56,6 +56,25 @@ shot 03c-viewer
 adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true
 sleep 3
 shot 03d-viewer-closed
+adb shell am start -n com.mas.store/.MainActivity --es open account >/dev/null 2>&1
+sleep 5
+shot 10-account
+# the same row with notifications switched off
+adb shell am force-stop com.mas.store >/dev/null 2>&1 || true
+adb shell pm revoke com.mas.store android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
+sleep 2
+adb shell am start -n com.mas.store/.MainActivity --es open account >/dev/null 2>&1
+sleep 6
+shot 10b-account-notif-off
+adb shell input tap 540 1434 >/dev/null 2>&1
+sleep 3
+shot 10c-account-notif-denied
+adb shell am force-stop com.mas.store >/dev/null 2>&1 || true
+adb shell pm grant com.mas.store android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
+sleep 1
+adb shell am start -n com.mas.store/.MainActivity --es open home >/dev/null 2>&1
+sleep 4
+
 adb shell am start -n com.mas.store/.MainActivity --es open updates >/dev/null 2>&1
 sleep 5
 shot 05-updates
@@ -71,6 +90,28 @@ shot 08-downloads
 adb shell am start -n com.mas.store/.MainActivity --es open notifications >/dev/null 2>&1
 sleep 5
 shot 09-notifications
+# the admin login screen, with something typed so the visible field shows
+adb shell pm clear com.mas.store.admin >/dev/null 2>&1 || true
+adb shell am start -n com.mas.store.admin/com.mas.store.MainActivity >/dev/null 2>&1
+sleep 6
+adb shell input tap 540 1434 >/dev/null 2>&1 || true
+sleep 3
+shot 14-admin-login
+adb shell input tap 540 880 >/dev/null 2>&1
+sleep 2
+adb shell input text "mas2027" >/dev/null 2>&1
+sleep 2
+shot 14b-admin-login-typed
+
+# the admin key may have been cleared after the last delivery; recreate it before logging in
+curl -sS -X POST "$SUPABASE_URL/rest/v1/rpc/admin_bootstrap" \
+  -H "apikey: $SUPABASE_ANON" -H "Authorization: Bearer $SUPABASE_ANON" -H "Content-Type: application/json" \
+  -d "{\"p_key\":\"$ADMIN_KEY\",\"p_recovery\":\"ci-recovery-code-123456\"}" > /dev/null
+TOKEN=$(curl -sS -X POST "$SUPABASE_URL/rest/v1/rpc/admin_login" \
+  -H "apikey: $SUPABASE_ANON" -H "Authorization: Bearer $SUPABASE_ANON" -H "Content-Type: application/json" \
+  -d "{\"p_key\":\"$ADMIN_KEY\"}" | tr -d '"')
+echo "admin token length: ${#TOKEN}"
+
 adb shell am start -n com.mas.store.admin/com.mas.store.MainActivity --es admin_token "$TOKEN" >/dev/null 2>&1
 sleep 9
 shot 11-admin-home
