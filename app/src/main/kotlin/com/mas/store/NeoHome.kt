@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -110,18 +111,21 @@ fun HomeScreen(
             if (others.isNotEmpty()) {
                 item { SectionRow(t("all_apps"), t("see_all"), onSeeAll = { onSeeAll(if (gamesOnly) 1 else cat) }) }
                 item { Spacer(Modifier.height(12.dp)) }
-                items(others) { a ->
-                    AppRow(a, onOpen)
+                itemsIndexed(others) { i, a ->
+                    AppRow(a, onOpen, primary = i == 0)
                     Spacer(Modifier.height(12.dp))
                 }
             }
-            val ups = Store.updates
+            // «آخر التحديثات»: the newest releases in the catalogue, with what changed
+            val ups = Store.updates.ifEmpty { Store.recentReleases }
             if (ups.isNotEmpty()) {
                 item { Spacer(Modifier.height(8.dp)) }
                 item { SectionRow(t("latest_updates"), t("see_all"), onSeeAll = { onSeeAll(if (gamesOnly) 1 else cat) }) }
                 item { Spacer(Modifier.height(12.dp)) }
                 items(ups.take(3)) { a ->
-                    AppRow(a, onOpen)
+                    val note = t("release") + " " + a.versionName +
+                        (if (a.changelog.isNotBlank()) " — " + a.changelog.take(34) else "")
+                    AppRow(a, onOpen, primary = false, note = note)
                     Spacer(Modifier.height(12.dp))
                 }
             }
@@ -211,6 +215,8 @@ private fun HeroCard(app: App, onOpen: (String) -> Unit) {
             Modifier.fillMaxWidth().clickable { onOpen(app.id) }.padding(18.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            AppIconTile(app, 86f, 24f)
+            Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
                 NText(t("featured"), 10.5f, Neo.accent, FontWeight.Bold, spacing = 0.4f)
                 Spacer(Modifier.height(6.dp))
@@ -224,14 +230,12 @@ private fun HeroCard(app: App, onOpen: (String) -> Unit) {
                     10f, Neo.dim, maxLines = 1
                 )
             }
-            Spacer(Modifier.width(16.dp))
-            AppIconTile(app, 86f, 24f)
         }
     }
 }
 
 @Composable
-private fun AppRow(app: App, onOpen: (String) -> Unit) {
+private fun AppRow(app: App, onOpen: (String) -> Unit, primary: Boolean = true, note: String? = null) {
     NeoPanel(Modifier.fillMaxWidth(), radius = 22f, level = 0.75f) {
         Row(
             Modifier.fillMaxWidth().clickable { onOpen(app.id) }.padding(horizontal = 14.dp, vertical = 14.dp),
@@ -242,7 +246,7 @@ private fun AppRow(app: App, onOpen: (String) -> Unit) {
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
                 NText(app.name, 16f, Neo.text, FontWeight.Bold)
                 Spacer(Modifier.height(4.dp))
-                NText(app.description.take(30), 10.5f, Neo.dim, maxLines = 1)
+                NText(note ?: app.description.take(30), 10.5f, Neo.dim, maxLines = 1)
                 Spacer(Modifier.height(5.dp))
                 NText(
                     sizeLabel(app.apkSize) + "  ·  " + countLabel(app.downloads) + " " + t("downloads_word"),
@@ -250,7 +254,7 @@ private fun AppRow(app: App, onOpen: (String) -> Unit) {
                 )
             }
             Spacer(Modifier.width(12.dp))
-            InstallButton(app)
+            InstallButton(app, primary)
         }
     }
 }
@@ -277,7 +281,7 @@ fun AppIconTile(app: App, size: Float, radius: Float) {
 }
 
 @Composable
-fun InstallButton(app: App) {
+fun InstallButton(app: App, lead: Boolean = true) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val st = appState(app)
     val label = when (st) {
@@ -289,7 +293,7 @@ fun InstallButton(app: App) {
         State.NEED_PERMISSION -> t("install")
         State.ERROR -> t("retry")
     }
-    val primary = st == State.INSTALL
+    val primary = st == State.INSTALL && lead
     val mod = Modifier.width(74.dp).height(36.dp)
     val act = {
         when (st) {

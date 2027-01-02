@@ -114,9 +114,9 @@ fun NeoBar(selected: Int, onSelect: (Int) -> Unit) {
                     val on = i == selected
                     Box(Modifier.weight(1f).fillMaxHeight().clickable { onSelect(i) }, contentAlignment = Alignment.Center) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Box(Modifier.size(38.dp), contentAlignment = Alignment.Center) {
-                                if (on) NeoPanel(Modifier.size(38.dp), radius = 19f, level = 0.45f) {}
-                                BzIcon(icon, 19f, if (on) Neo.text else Neo.dim)
+                            Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
+                                if (on) NeoPanel(Modifier.size(40.dp), radius = 13f, level = 0.45f) {}
+                                BzIcon(icon, 19f, if (on) Neo.accent else Neo.dim)
                             }
                             Spacer(Modifier.height(4.dp))
                             NText(label, 10f, if (on) Neo.text else Neo.dim, if (on) FontWeight.Bold else FontWeight.Normal)

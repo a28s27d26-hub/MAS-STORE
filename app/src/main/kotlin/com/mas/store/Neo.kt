@@ -47,8 +47,12 @@ object Neo {
     val accent: Color get() = if (dark) Color(0xFF6D8BFF) else Color(0xFF3B5BDB)
     val accentDeep: Color get() = if (dark) Color(0xFF4C6BE7) else Color(0xFF2F4BC7)
     val onAccent: Color get() = Color(0xFFFFFFFF)
-    val light: Color get() = if (dark) Color(0xFF333945) else Color(0xFFFFFFFF)
-    val shade: Color get() = if (dark) Color(0xFF1B1F26) else Color(0xFFC5CDDA)
+    /** a raised surface: the same family as the background, one step lighter */
+    val raised: Color get() = if (dark) Color(0xFF2F343D) else Color(0xFFF3F6FB)
+    /** a well: pressed into the background, one step darker */
+    val sunken: Color get() = if (dark) Color(0xFF21242A) else Color(0xFFDDE2EB)
+    val light: Color get() = if (dark) Color(0xFF454C59) else Color(0xFFFFFFFF)
+    val shade: Color get() = if (dark) Color(0xFF101317) else Color(0xFFB4BECD)
 
     fun load(c: Context) {
         val p = Store.prefs(c)
@@ -121,21 +125,21 @@ fun NeoPanel(
     Box(
         modifier
             .shadow(
-                elevation = (14f * level).dp,
+                elevation = (26f * level).dp,
                 shape = shape,
                 ambientColor = Neo.shade,
                 spotColor = Neo.shade,
                 clip = false
             )
             .clip(shape)
-            .background(Neo.bg)
+            .background(Neo.raised)
             .border(
                 width = 1.dp,
                 brush = Brush.linearGradient(
                     listOf(
-                        Neo.light.copy(alpha = if (Neo.dark) 0.55f else 0.95f),
-                        Neo.bg,
-                        Neo.shade.copy(alpha = if (Neo.dark) 0.55f else 0.85f)
+                        Neo.light.copy(alpha = if (Neo.dark) 0.85f else 1f),
+                        Neo.raised,
+                        Neo.shade.copy(alpha = if (Neo.dark) 0.75f else 0.9f)
                     )
                 ),
                 shape = shape
@@ -155,13 +159,14 @@ fun NeoInset(
     Box(
         modifier
             .clip(shape)
-            .background(Neo.bg)
+            .background(Neo.sunken)
             .border(
                 width = 1.dp,
                 brush = Brush.linearGradient(
                     listOf(
-                        Neo.shade.copy(alpha = if (Neo.dark) 0.9f else 0.75f),
-                        Neo.light.copy(alpha = if (Neo.dark) 0.5f else 0.9f)
+                        Neo.shade.copy(alpha = if (Neo.dark) 1f else 0.8f),
+                        Neo.sunken,
+                        Neo.light.copy(alpha = if (Neo.dark) 0.45f else 0.85f)
                     )
                 ),
                 shape = shape
@@ -200,7 +205,7 @@ fun NeoQuiet(
     size: Float = 13f,
     tint: Color = Neo.accent
 ) {
-    NeoPanel(modifier, radius, 0.6f) {
+    NeoInset(modifier, radius) {
         Box(Modifier.fillMaxSize().clickable { onClick() }, contentAlignment = Alignment.Center) {
             NText(label, size, tint, FontWeight.Bold)
         }

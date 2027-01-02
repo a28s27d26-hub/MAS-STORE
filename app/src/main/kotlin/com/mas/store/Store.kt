@@ -124,6 +124,10 @@ object Store {
     val updates: List<App>
         get() = apps.filter { a -> (installed[a.pkg] ?: Long.MAX_VALUE) < a.versionCode && installed.containsKey(a.pkg) }
 
+    /** The catalogue's newest releases, newest first: what «آخر التحديثات» lists. */
+    val recentReleases: List<App>
+        get() = apps.sortedByDescending { it.updatedAt }.take(3)
+
     val featured: App?
         get() = apps.firstOrNull { it.featured } ?: apps.firstOrNull()
 
