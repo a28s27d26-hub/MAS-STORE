@@ -65,6 +65,17 @@ sleep 4
 curl -sS -X POST "$SUPABASE_URL/rest/v1/rpc/admin_bootstrap" \
   -H "apikey: $SUPABASE_ANON" -H "Authorization: Bearer $SUPABASE_ANON" -H "Content-Type: application/json" \
   -d "{\"p_key\":\"$ADMIN_KEY\",\"p_recovery\":\"ci-recovery-code-123456\"}" > /dev/null
+# the admin login screen, with something typed so the visible field shows
+adb shell pm clear com.mas.store.admin >/dev/null 2>&1 || true
+adb shell am start -n com.mas.store.admin/com.mas.store.MainActivity >/dev/null 2>&1
+sleep 7
+shot 14-admin-login
+adb shell input tap 540 880 >/dev/null 2>&1
+sleep 2
+adb shell input text "mas2027" >/dev/null 2>&1
+sleep 2
+shot 14b-admin-login-typed
+
 TOKEN=$(curl -sS -X POST "$SUPABASE_URL/rest/v1/rpc/admin_login" \
   -H "apikey: $SUPABASE_ANON" -H "Authorization: Bearer $SUPABASE_ANON" -H "Content-Type: application/json" \
   -d "{\"p_key\":\"$ADMIN_KEY\"}" | tr -d '"')
@@ -92,8 +103,15 @@ shot 03d-viewer-closed
 adb shell am start -n com.mas.store/.MainActivity --es open detail --es app "$APP_ID" >/dev/null 2>&1
 sleep 5
 adb shell input tap 540 2280 >/dev/null 2>&1
-sleep 12
+sleep 4
+adb shell cmd statusbar expand-notifications >/dev/null 2>&1 || true
+sleep 4
+shot 15-download-notification
+adb shell cmd statusbar collapse >/dev/null 2>&1 || true
+sleep 8
 shot 03b-download-running
+sleep 12
+shot 16-after-download
 adb shell input swipe 540 1900 540 800 400 >/dev/null 2>&1
 sleep 3
 shot 04-app-detail-scroll
