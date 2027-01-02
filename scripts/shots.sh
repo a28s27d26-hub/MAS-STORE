@@ -3,7 +3,7 @@ set -uo pipefail
 mkdir -p shots
 ADB_BIN=$(command -v adb || echo adb)
 adb() { timeout 150 "$ADB_BIN" "$@"; }
-device_alive() { adb devices 2>/dev/null | grep -q "emulator-5554"; }
+device_alive() { adb devices > /tmp/devs.txt 2>/dev/null; grep -q "emulator-5554" /tmp/devs.txt; }
 shot() { adb exec-out screencap -p > "shots/$1.png" 2>/dev/null || true; }
 
 adb wait-for-device
@@ -28,7 +28,8 @@ echo "installed store: $(adb shell dumpsys package com.mas.store | grep -m1 -E '
 echo "installed admin: $(adb shell dumpsys package com.mas.store.admin | grep -m1 -E 'versionName|versionCode')"
 echo "grant store: $(adb shell pm grant com.mas.store android.permission.POST_NOTIFICATIONS 2>&1)"
 echo "grant admin: $(adb shell pm grant com.mas.store.admin android.permission.POST_NOTIFICATIONS 2>&1)"
-if ! adb shell pm list packages 2>/dev/null | grep -q "package:com.mas.store"; then
+adb shell pm list packages > /tmp/pkgs.txt 2>/dev/null || true
+if ! grep -q "package:com.mas.store" /tmp/pkgs.txt; then
   echo "store app is not installed on the device, aborting the screenshot run"
   exit 1
 fi
