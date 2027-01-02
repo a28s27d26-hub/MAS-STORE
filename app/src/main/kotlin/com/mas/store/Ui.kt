@@ -212,12 +212,12 @@ fun BzIcon(kind: String, sz: Float, color: Color, modifier: Modifier = Modifier,
                 }, color, style = stroke)
             }
             "filter" -> {
+                // the mockup's funnel: three lines, each shorter than the one above, all centred
+                val widths = floatArrayOf(0.78f, 0.52f, 0.26f)
                 for (i in 0..2) {
-                    val y = h * (0.24f + i * 0.26f)
-                    drawLine(color, Offset(w * 0.12f, y), Offset(w * 0.88f, y), strokeWidth = w * 0.085f, cap = StrokeCap.Round)
-                    val kx = if (i == 0) w * 0.62f else if (i == 1) w * 0.36f else w * 0.7f
-                    drawCircle(Neo.bg, radius = w * 0.075f, center = Offset(kx, y))
-                    drawCircle(color, radius = w * 0.075f, center = Offset(kx, y), style = Stroke(width = w * 0.07f))
+                    val y = h * (0.28f + i * 0.22f)
+                    val half = w * widths[i] / 2f
+                    drawLine(color, Offset(w * 0.5f - half, y), Offset(w * 0.5f + half, y), strokeWidth = w * 0.1f, cap = StrokeCap.Round)
                 }
             }
             "games" -> {

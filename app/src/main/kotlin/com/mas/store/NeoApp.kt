@@ -209,7 +209,7 @@ fun NeoBar(selected: Int, onSelect: (Int) -> Unit) {
         "user" to t("tab_account")
     )
     // a floating pill with a clear gap on both sides, as in the mockup
-    Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 7.dp)) {
+    Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 24.dp, vertical = 7.dp)) {
         NeoPanel(Modifier.fillMaxWidth().height(62.dp), radius = 21f, level = 0.8f) {
             Row(Modifier.fillMaxSize().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 items.forEachIndexed { i, (icon, label) ->
