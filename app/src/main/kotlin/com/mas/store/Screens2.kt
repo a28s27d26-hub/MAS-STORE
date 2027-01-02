@@ -83,6 +83,20 @@ fun AppDetailScreen(
     }
     val installedCode = Store.installedCode(app.pkg)
     val dl = Downloads.map[app.id]
+    // coming back from the install permission: pick the download straight up again
+    val pageLife = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    DisposableEffect(pageLife, app.id) {
+        val obs = androidx.lifecycle.LifecycleEventObserver { _, e ->
+            if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                Downloads.resumeAfterPermission(ctx)
+                if (Downloads.canInstall(ctx) && Downloads.map[app.id]?.state == "need_permission") {
+                    Downloads.start(ctx, app)
+                }
+            }
+        }
+        pageLife.lifecycle.addObserver(obs)
+        onDispose { pageLife.lifecycle.removeObserver(obs) }
+    }
     val shots = app.screenshots
     var viewer by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(openViewer) {

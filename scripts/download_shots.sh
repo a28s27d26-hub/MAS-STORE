@@ -47,6 +47,12 @@ sleep 3
 shot 15b-install-continues
 sleep 2
 shot 15b2-downloading
+echo "=== MasDl log ==="
+adb logcat -d -s MasDl | tail -20
+# and tapping install again: if the permission is really seen as granted this starts the download
+adb shell input tap 540 2280 >/dev/null 2>&1
+sleep 4
+shot 15b3-tap-again
 
 # 3. swipe the store out of recents while it downloads
 adb shell input keyevent KEYCODE_APP_SWITCH >/dev/null 2>&1; sleep 2
@@ -55,6 +61,8 @@ adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 2
 shot 15c-home-while-downloading
 echo "=== notification while downloading ==="
 adb shell "dumpsys notification --noredact | grep -A 12 mas_downloads" | head -24
+adb logcat -d -s MasDl | tail -20
+echo "appops: $(adb shell appops get com.mas.store REQUEST_INSTALL_PACKAGES)"
 adb shell cmd statusbar expand-notifications >/dev/null 2>&1 || true
 sleep 3
 shot 15d-notification-progress

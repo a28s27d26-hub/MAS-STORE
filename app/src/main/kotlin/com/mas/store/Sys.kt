@@ -50,8 +50,11 @@ object Downloads {
 
     /** The store came back to the front: if the permission is granted now, carry on without asking again. */
     fun resumeAfterPermission(ctx: Context) {
-        if (!canInstall(ctx)) return
-        val pendingId = Store.prefs(ctx).getString(PENDING_APP, null)
+        val allowed = canInstall(ctx)
+        val pid = Store.prefs(ctx).getString(PENDING_APP, null)
+        android.util.Log.i("MasDl", "resume canInstall=" + allowed + " pending=" + pid)
+        if (!allowed) return
+        val pendingId = pid
         if (!pendingId.isNullOrBlank()) {
             val a = Store.byId(pendingId)
             if (a != null) {
@@ -71,6 +74,7 @@ object Downloads {
             map[app.id] = Dl(0f, "error", "لا يوجد ملف للتطبيق")
             return
         }
+        android.util.Log.i("MasDl", "start " + app.id + " canInstall=" + canInstall(ctx))
         if (!canInstall(ctx)) {
             // asked once, up front: after it is granted the download and the install run themselves,
             // and the pending app is remembered on disk so it survives the app being restarted
