@@ -81,24 +81,15 @@ adb shell pm grant com.mas.store android.permission.POST_NOTIFICATIONS >/dev/nul
 adb shell appops set com.mas.store REQUEST_INSTALL_PACKAGES allow >/dev/null 2>&1 || true
 echo "installed: $(adb shell dumpsys package com.mas.store | grep -m1 versionName)"
 
-# no network: the opening loader, then the honest offline state, then a retry that works
-adb shell settings put global airplane_mode_on 1 >/dev/null 2>&1 || true
-adb shell am broadcast -a android.intent.action.AIRPLANE_MODE --ez state true >/dev/null 2>&1 || true
+# a dead connection: the opening loader, the honest offline state after ten seconds, then a retry that loads
 adb shell am force-stop com.mas.store >/dev/null 2>&1
-adb shell am start -n com.mas.store/.MainActivity --es open home >/dev/null 2>&1
+adb shell am start -n com.mas.store/.MainActivity --es open home --es offline 1 >/dev/null 2>&1
 sleep 3
 shot 00-loading
-sleep 9
+sleep 10
 shot 00b-offline
-adb shell settings put global airplane_mode_on 0 >/dev/null 2>&1 || true
-adb shell am broadcast -a android.intent.action.AIRPLANE_MODE --ez state false >/dev/null 2>&1 || true
-sleep 6
-for i in 1 2 3; do
-  tap_text "حاول تاني" || tap_text "Try again" || true
-  sleep 6
-  dump_ui
-  if ! grep -q "تعذر الاتصال بالإنترنت\|No internet connection" /tmp/ui.xml; then break; fi
-done
+tap_text "حاول تاني" || tap_text "Try again" || echo "retry button not found"
+sleep 8
 shot 00c-retry-loaded
 
 # a clean first run so the sign-up screen appears the way a new user sees it

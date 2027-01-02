@@ -287,7 +287,7 @@ fun AuthScreen(mode: String, onDone: () -> Unit, onSwitch: () -> Unit, onSkip: (
             .padding(horizontal = 22.dp, vertical = 18.dp)
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            DiamondMark(46f, 14f)
+            GemTile(46f)
             Spacer(Modifier.weight(1f))
             if (signup) Box(Modifier.clickable { onSkip() }) { NText(t("skip"), 12f, Neo.dim) }
         }

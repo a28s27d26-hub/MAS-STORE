@@ -41,6 +41,7 @@ class MainActivity : ComponentActivity() {
             Notify.test(this)
         }
         applyHooks(intent)
+        if (intent?.getStringExtra("offline") != null) Store.offlineOnce = true
         route.value = parse(intent)
         setContent {
             BzTheme {
@@ -77,6 +78,7 @@ class MainActivity : ComponentActivity() {
             Notify.test(this)
         }
         applyHooks(intent)
+        if (intent?.getStringExtra("offline") != null) Store.offlineOnce = true
         route.value = parse(intent)
     }
 

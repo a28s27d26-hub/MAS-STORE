@@ -25,6 +25,8 @@ object Store {
     var refreshing by mutableStateOf(false)
     /** The store's own newest release, read from store_release; drives the self-update prompt. */
     var selfRelease by mutableStateOf<Release?>(null)
+    /** Screenshot hook: the next catalogue load behaves like a dead connection, once. */
+    var offlineOnce = false
 
     private var ctx: Context? = null
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -59,6 +61,11 @@ object Store {
     }
 
     private fun fetch() {
+        if (offlineOnce) {
+            offlineOnce = false
+            Thread.sleep(12000)
+            throw java.io.IOException("offline")
+        }
         val list = Repo.catalog()
         val c = ctx ?: return
         val inst = scanInstalled(c, list)
@@ -77,6 +84,11 @@ object Store {
         refreshing = true
         scope.launch {
             try {
+                if (offlineOnce) {
+                    offlineOnce = false
+                    Thread.sleep(12000)
+                    throw java.io.IOException("offline")
+                }
                 val list = Repo.catalog()
                 val c = ctx
                 val inst = if (c != null) scanInstalled(c, list) else emptyMap()

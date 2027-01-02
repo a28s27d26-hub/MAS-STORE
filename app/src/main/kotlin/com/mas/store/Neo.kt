@@ -63,12 +63,12 @@ object Neo {
 
     fun setDark(c: Context, v: Boolean, follow: Boolean = false) {
         dark = v; followSystem = follow
-        Store.prefs(c).edit().putBoolean("neo_dark", v).putBoolean("neo_follow", follow).apply()
+        Store.prefs(c).edit().putBoolean("neo_dark", v).putBoolean("neo_follow", follow).commit()
     }
 
     fun setLang(c: Context, v: String) {
         lang = v
-        Store.prefs(c).edit().putString("neo_lang", v).apply()
+        Store.prefs(c).edit().putString("neo_lang", v).commit()
     }
 
     fun systemDark(c: Context): Boolean =
