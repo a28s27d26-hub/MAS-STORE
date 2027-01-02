@@ -32,8 +32,9 @@ import coil.compose.AsyncImage
 fun sizeLabel(bytes: Long): String {
     if (bytes <= 0) return "—"
     val mb = bytes / 1048576.0
-    // sizes read in English with Latin digits, like the version number does
-    return if (mb >= 1000) {
+    // sizes read in English with Latin digits, like the version number does;
+    // the leading mark keeps "20.2 MB" from flipping inside an Arabic line
+    return "\u200E" + if (mb >= 1000) {
         String.format(java.util.Locale.US, "%.1f GB", mb / 1024.0)
     } else {
         String.format(java.util.Locale.US, "%.1f MB", mb)
@@ -118,7 +119,11 @@ fun HomeScreen(
                 }
             }
             // «آخر التحديثات»: the newest releases in the catalogue, with what changed
-            val ups = Store.updates.ifEmpty { Store.recentReleases }
+            val ups = Store.updates.ifEmpty {
+                // the newest releases, skipping apps already listed above
+                Store.recentReleases.filter { r -> others.none { it.id == r.id } }
+                    .ifEmpty { Store.recentReleases }
+            }
             if (ups.isNotEmpty()) {
                 item { Spacer(Modifier.height(8.dp)) }
                 item { SectionRow(t("latest_updates"), t("see_all"), onSeeAll = { onSeeAll(if (gamesOnly) 1 else cat) }) }
