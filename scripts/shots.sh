@@ -81,14 +81,19 @@ sleep 9
 shot 17a-first-launch-install-permission
 adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 3
 shot 17b-after-permission-back
+adb shell am force-stop com.mas.store >/dev/null 2>&1 || true
+adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 2
 adb shell pm clear com.mas.store >/dev/null 2>&1 || true
-adb shell am start -n com.mas.store/.MainActivity >/dev/null 2>&1
-sleep 7
+echo "start2: $(adb shell am start -W -n com.mas.store/.MainActivity 2>&1 | tr '\n' ' ')"
+sleep 8
 shot 17c-first-launch-notification-ask
 adb shell appops set com.mas.store REQUEST_INSTALL_PACKAGES allow >/dev/null 2>&1 || true
 adb shell pm grant com.mas.store android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
+adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 1
+adb shell am force-stop com.mas.store >/dev/null 2>&1 || true
+sleep 1
 adb shell am start -n com.mas.store/.MainActivity --es open preparing >/dev/null 2>&1
-sleep 5
+sleep 4
 shot 00-preparing
 adb shell am start -n com.mas.store/.MainActivity --es open home >/dev/null 2>&1
 sleep 8
