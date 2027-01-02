@@ -366,6 +366,7 @@ fun AccountScreen(onAuth: (String) -> Unit, bottomBar: @Composable () -> Unit) {
 
 @Composable
 fun DownloadsScreen(onOpen: (String) -> Unit, bottomBar: @Composable () -> Unit) {
+    val dctx = LocalContext.current
     val active = Downloads.map.entries.toList()
     val installed = Store.apps.filter { Store.installed.containsKey(it.pkg) }
     Column(Modifier.fillMaxSize()) {
@@ -408,7 +409,7 @@ fun DownloadsScreen(onOpen: (String) -> Unit, bottomBar: @Composable () -> Unit)
                                 NText(t("installed") + " · " + a.versionName, 10.5f, Neo.dim)
                             }
                             NeoQuiet(Modifier.width(64.dp).height(34.dp), radius = 12f, onClick = {
-                                openApp(androidx.compose.ui.platform.LocalContext.current, a.pkg)
+                                openApp(dctx, a.pkg)
                             }, label = t("open"), size = 11.5f)
                         }
                     }

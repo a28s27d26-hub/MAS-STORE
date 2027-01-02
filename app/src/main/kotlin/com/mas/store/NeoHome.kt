@@ -163,7 +163,7 @@ private fun SearchRow(query: String, onChange: (String) -> Unit) {
                     value = query,
                     onValueChange = onChange,
                     singleLine = true,
-                    textStyle = TextStyle(color = Neo.text, fontSize = 13.5f, fontFamily = Cairo),
+                    textStyle = neoStyle(13.5f),
                     cursorBrush = SolidColor(Neo.accent),
                     modifier = Modifier.fillMaxWidth()
                 )
