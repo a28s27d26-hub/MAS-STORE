@@ -200,13 +200,13 @@ cap_horror() {
 adb shell am start -n com.mas.store/.MainActivity --es open detail --es app "$APP_ID" >/dev/null 2>&1
 sleep 5
 adb shell input tap 540 2280 >/dev/null 2>&1
+sleep 2
+echo "=== download notification ==="
+adb shell "dumpsys notification --noredact | grep -A 18 'mas_downloads'" | head -30
 sleep 3
-adb shell cmd statusbar expand-notifications >/dev/null 2>&1 || true
-sleep 4
-shot 15-download-notification
-adb shell cmd statusbar collapse >/dev/null 2>&1 || true
-sleep 12
 shot 03b-download-running
+sleep 3
+shot 15-download-notification
 sleep 10
 shot 16-after-download
 adb shell input swipe 540 1900 540 800 400 >/dev/null 2>&1

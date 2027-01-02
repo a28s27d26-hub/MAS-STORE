@@ -136,7 +136,8 @@ fun AppDetailScreen(
                         .border(s(1f), Color(0x4DD8A86A), RoundedCornerShape(s(20f)))
                         .padding(horizontal = s(10f), vertical = s(4f))
                 ) {
-                    BzText(sizeEn(app.apkSize), 12f, FontWeight.Black, Bz.cream, letterSpacing = 0.2f)
+                    // LTR marks keep "20.2 MB" the right way round inside an RTL screen
+                    BzText("\u202A" + sizeEn(app.apkSize) + "\u202C", 12f, FontWeight.Black, Bz.cream, letterSpacing = 0.2f)
                 }
             }
             Box(
