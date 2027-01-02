@@ -31,6 +31,18 @@ object Prefs {
         notifAskedState = Store.prefs(c).getBoolean("notif_asked", false)
     }
 
+    private var installAskedState = false
+    val installAsked: Boolean get() = installAskedState
+
+    fun markInstallAsked(c: Context) {
+        installAskedState = true
+        Store.prefs(c).edit().putBoolean("install_asked", true).apply()
+    }
+
+    fun loadInstallAsked(c: Context) {
+        installAskedState = Store.prefs(c).getBoolean("install_asked", false)
+    }
+
     val options = listOf(
         1.00f to "عادي",
         1.12f to "كبير",

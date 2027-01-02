@@ -286,6 +286,30 @@ if device_alive; then
   adb shell "dumpsys activity activities | grep -m3 -i 'mResumedActivity\|topResumedActivity'" || true
 fi
 
+# --- first launch: the permissions are asked once, in order ---
+if device_alive; then
+  adb shell pm clear com.mas.store >/dev/null 2>&1 || true
+  adb shell pm grant com.mas.store android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
+  adb shell appops set com.mas.store REQUEST_INSTALL_PACKAGES deny >/dev/null 2>&1 || true
+  adb shell am start -n com.mas.store/.MainActivity >/dev/null 2>&1
+  sleep 9
+  shot 17a-first-launch-install-permission
+  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 3
+  shot 17b-after-permission-back
+  adb shell pm clear com.mas.store >/dev/null 2>&1 || true
+  adb shell am start -n com.mas.store/.MainActivity >/dev/null 2>&1
+  sleep 7
+  shot 17c-first-launch-notification-ask
+  adb shell appops set com.mas.store REQUEST_INSTALL_PACKAGES allow >/dev/null 2>&1 || true
+  adb shell pm grant com.mas.store android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
+  # the preparing state, on demand, so it can be seen
+  adb shell am start -n com.mas.store/.MainActivity --es open preparing >/dev/null 2>&1
+  sleep 5
+  shot 00-preparing
+  adb shell am start -n com.mas.store/.MainActivity --es open home >/dev/null 2>&1
+  sleep 6
+fi
+
 # isolation: can the app post at all?
 adb logcat -d -s MasNotify | tail -10
 ls -l shots

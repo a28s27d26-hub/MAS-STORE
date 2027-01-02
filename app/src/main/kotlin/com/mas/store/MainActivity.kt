@@ -27,14 +27,8 @@ class MainActivity : ComponentActivity() {
             Background.schedule(this)
             Live.register(this)
         }
-        Prefs.loadNotifAsked(this)
-        // ask once, the first time the app opens; حسابي has a row that fixes it later if it is off
-        if (Build.VERSION.SDK_INT >= 33 && !Prefs.notifAsked &&
-            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) {
-            Prefs.markNotifAsked(this)
-            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 71)
-        }
+        // first launch: notifications, then the install permission, each asked once
+        Perms.ensure(this)
         if (BuildConfig.DEBUG && intent?.getStringExtra("test_notify") != null) {
             Notify.test(this)
         }
@@ -54,6 +48,12 @@ class MainActivity : ComponentActivity() {
         Store.rescan()
         Downloads.resumeAfterPermission(this)
         Live.onResume(this)
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        // whatever he answered, carry on to the next thing the app needs
+        Perms.ensure(this)
     }
 
     override fun onPause() {

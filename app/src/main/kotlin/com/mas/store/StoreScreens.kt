@@ -1,6 +1,7 @@
 package com.mas.store
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -20,6 +21,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -59,6 +61,51 @@ fun monthAr(iso: String): String {
     val idx = (m.groupValues[2].toIntOrNull() ?: 1) - 1
     val day = m.groupValues[3].toIntOrNull() ?: return "—"
     return if (idx in 0..11) ar(day) + " " + months[idx] else "—"
+}
+
+/** The preparing state: a spinning bronze ring the moment the app opens, until the catalogue is in. */
+@Composable
+fun PreparingScreen() {
+    val t = androidx.compose.animation.core.rememberInfiniteTransition(label = "prep")
+    val angle by t.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+            animation = androidx.compose.animation.core.tween(900, easing = androidx.compose.animation.core.LinearEasing),
+            repeatMode = androidx.compose.animation.core.RepeatMode.Restart
+        ),
+        label = "angle"
+    )
+    Column(
+        Modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Canvas(Modifier.size(s(58f))) {
+                val stroke = s(3.2f).toPx()
+                drawCircle(
+                    color = Color(0x33F0D3A6),
+                    radius = (size.minDimension - stroke) / 2f,
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(stroke)
+                )
+                rotate(angle) {
+                    drawArc(
+                        brush = Brush.sweepGradient(listOf(Color(0x00F0D3A6), Color(0xFFF0D3A6), Color(0xFFB9823F))),
+                        startAngle = 0f,
+                        sweepAngle = 120f,
+                        useCenter = false,
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                    )
+                }
+            }
+            DiamondMark(20f, 7f)
+        }
+        Spacer(Modifier.height(s(18f)))
+        BzText("جاري التجهيز", 13f, FontWeight.Black, Bz.text, letterSpacing = 0.4f)
+        Spacer(Modifier.height(s(6f)))
+        BzText("MAS STORE", 7.5f, FontWeight.Bold, Color(0xFFD9C8AF), letterSpacing = 2.6f, latin = true)
+    }
 }
 
 @Composable
@@ -105,7 +152,15 @@ fun StoreApp(route: androidx.compose.runtime.MutableState<Route>) {
     }
 
     val ctx = androidx.compose.ui.platform.LocalContext.current
+    // a real preparing state instead of five seconds of nothing
+    var holdPrep by remember { mutableStateOf(first.open == "preparing") }
+    var minShown by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { kotlinx.coroutines.delay(650); minShown = true }
     BzBackground {
+        if (holdPrep || !minShown || (Store.loading && Store.apps.isEmpty())) {
+            PreparingScreen()
+            return@BzBackground
+        }
         Column(Modifier.fillMaxSize()) {
             Box(
                 Modifier
