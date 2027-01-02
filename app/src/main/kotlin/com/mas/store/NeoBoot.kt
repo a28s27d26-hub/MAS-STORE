@@ -23,44 +23,26 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
- * The opening state: the gem and a skeleton of the page being filled, never an empty screen.
+ * The opening state: the gem inside a circular ring, never an empty screen.
  * It stays for at most ten seconds; after that the store says it cannot reach the internet.
  */
 @Composable
 fun NeoLoading() {
-    val t = rememberInfiniteTransition(label = "load")
-    val a by t.animateFloat(0.35f, 0.85f, infiniteRepeatable(tween(850), RepeatMode.Reverse), label = "a")
-    Column(Modifier.fillMaxSize().padding(horizontal = 18.dp)) {
-        Spacer(Modifier.height(14.dp))
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Column(horizontalAlignment = Alignment.End) {
-                NText(t("store"), 21.5f, Neo.text, FontWeight.Bold, spacing = -0.4f)
-                Spacer(Modifier.height(3.dp))
-                NText(t("loading_store"), 10f, Neo.dim)
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(Modifier.size(112.dp), contentAlignment = Alignment.Center) {
+                androidx.compose.material3.CircularProgressIndicator(
+                    modifier = Modifier.fillMaxSize(),
+                    color = Neo.accent,
+                    strokeWidth = 3.dp,
+                    trackColor = Neo.sunken
+                )
+                GemTile(64f)
             }
-            Spacer(Modifier.weight(1f))
-            GemTile(46f, 0.9f + a * 0.1f)
+            Spacer(Modifier.height(18.dp))
+            NText(t("loading_store"), 12f, Neo.dim, FontWeight.SemiBold)
         }
-        Spacer(Modifier.height(18.dp))
-        Skeleton(Modifier.fillMaxWidth().height(46.dp), 23f, a)
-        Spacer(Modifier.height(10.dp))
-        Skeleton(Modifier.fillMaxWidth().height(46.dp), 23f, a)
-        Spacer(Modifier.height(18.dp))
-        Skeleton(Modifier.fillMaxWidth().height(120.dp), 24f, a)
-        Spacer(Modifier.height(12.dp))
-        Skeleton(Modifier.fillMaxWidth().height(74.dp), 22f, a)
-        Spacer(Modifier.height(10.dp))
-        Skeleton(Modifier.fillMaxWidth().height(74.dp), 22f, a)
-        Spacer(Modifier.weight(1f))
     }
-}
-
-@Composable
-private fun Skeleton(modifier: Modifier, radius: Float, a: Float) {
-    Box(
-        modifier.clip(RoundedCornerShape(radius.dp)).alpha(a)
-            .background(Brush.linearGradient(listOf(Neo.raised, Neo.sunken)))
-    )
 }
 
 /** The gem on a raised tile: the store's own mark, used on the opening and offline screens. */

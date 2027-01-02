@@ -184,12 +184,12 @@ private fun SearchRow(query: String, onChange: (String) -> Unit) {
 private fun CategorySegment(selected: Int, onSelect: (Int) -> Unit) {
     val labels = listOf(t("all"), t("games"), t("tools"), t("deen"))
     NeoInset(Modifier.fillMaxWidth().height(46.dp), radius = 23f) {
-        Row(Modifier.fillMaxSize().padding(5.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
             labels.forEachIndexed { i, label ->
                 val on = i == selected
-                Box(Modifier.weight(1f).fillMaxHeight()) {
+                Box(Modifier.weight(1f).fillMaxHeight().padding(horizontal = 2.dp)) {
                     if (on) {
-                        NeoPanel(Modifier.fillMaxSize(), radius = 19f, level = 0.55f) {}
+                        NeoPanel(Modifier.fillMaxSize(), radius = 17f, level = 0.55f) {}
                     }
                     Box(
                         Modifier.fillMaxSize().clickable { onSelect(i) },
@@ -218,12 +218,13 @@ private fun SectionRow(title: String, action: String, onSeeAll: () -> Unit) {
 private fun HeroCard(app: App, onOpen: (String) -> Unit) {
     NeoPanel(Modifier.fillMaxWidth(), radius = 24f) {
         Row(
-            Modifier.fillMaxWidth().clickable { onOpen(app.id) }.padding(15.dp),
+            Modifier.fillMaxWidth().clickable { onOpen(app.id) }.padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            AppIconTile(app, 74f, 20f)
+            AppIconTile(app, 72f, 20f)
             Spacer(Modifier.width(14.dp))
-            Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+            // the text block hugs the icon with its lines centred, as in the mockup
+            Column(Modifier.weight(1f, fill = false), horizontalAlignment = Alignment.CenterHorizontally) {
                 NText(t("featured"), 9f, Neo.accent, FontWeight.SemiBold, spacing = 0.3f)
                 Spacer(Modifier.height(6.dp))
                 NText(app.name, 18.5f, Neo.text, FontWeight.SemiBold)
@@ -236,6 +237,7 @@ private fun HeroCard(app: App, onOpen: (String) -> Unit) {
                         "  ·  " + ratingLabel(app.rating) + " ★", 9f, Neo.dim, maxLines = 1)
                 }
             }
+            Spacer(Modifier.weight(1f))
         }
     }
 }
