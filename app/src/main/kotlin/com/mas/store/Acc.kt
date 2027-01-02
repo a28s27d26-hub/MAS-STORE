@@ -75,31 +75,58 @@ object Acc {
     fun emailOk(e: String): Boolean =
         Regex("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$").matches(e.trim())
 
-    /** Creates the auth user, then its profile with a fresh eight-digit ID. */
+    /** Creates the auth user; the database trigger writes the profile row with its eight-digit ID. */
     fun signUp(c: Context, first: String, last: String, age: Int, email: String, pw: String): Boolean {
         busy = true; error = null
         return try {
             val body = JSONObject().put("email", email.trim()).put("password", pw)
+                .put("data", JSONObject().put("first_name", first.trim())
+                    .put("last_name", last.trim()).put("age", age.toString()))
             val res = Net.authPost("/auth/v1/signup", body, null)
             val o = JSONObject(res)
             val at = o.optString("access_token")
             val uid = o.optJSONObject("user")?.optString("id") ?: ""
             if (at.isBlank() || uid.isBlank()) {
-                error = authMessage(o); busy = false; return false
+                error = authMessage(o); busy = false
+                android.util.Log.e("MASACC", "signup no token: " + res.take(200))
+                return false
             }
             token = at
-            val pid = Net.rpcWith("new_public_id", JSONObject(), at).trim().trim('"')
-            val row = JSONObject()
-                .put("id", uid).put("public_id", pid).put("first_name", first.trim())
-                .put("last_name", last.trim()).put("age", age).put("email", email.trim())
-            Net.restPost("/rest/v1/profiles", JSONArray().put(row), at)
-            profile = Profile(uid, pid, first.trim(), last.trim(), age, email.trim())
+            profile = readOrCreate(uid, first.trim(), last.trim(), age, email.trim(), at)
             save(c)
+            android.util.Log.i("MASACC", "signup ok id=" + profile?.publicId)
             busy = false
             true
         } catch (e: Exception) {
+            val m = e.message ?: ""
+            android.util.Log.e("MASACC", "signup failed: " + m.take(200))
+            if (m.contains("already registered", true) || m.contains("already been registered", true)) {
+                // the address is taken: sign in with the same details instead of failing
+                return signIn(c, email, pw)
+            }
             error = friendly(e); busy = false; false
         }
+    }
+
+    /** The profile row the trigger wrote; created here if it is somehow missing. */
+    private fun readOrCreate(
+        uid: String, first: String, last: String, age: Int, email: String, at: String
+    ): Profile {
+        val rows = JSONArray(Net.restGet("/rest/v1/profiles?select=*&id=eq." + uid, at))
+        if (rows.length() > 0) {
+            val r = rows.getJSONObject(0)
+            val a = r.optInt("age")
+            return Profile(
+                r.optString("id"), r.optString("public_id"),
+                r.optString("first_name").ifBlank { first }, r.optString("last_name").ifBlank { last },
+                if (a > 0) a else age, r.optString("email").ifBlank { email }
+            )
+        }
+        val pid = Net.rpcWith("new_public_id", JSONObject(), at).trim().trim('"')
+        val row = JSONObject().put("id", uid).put("public_id", pid).put("first_name", first)
+            .put("last_name", last).put("age", age).put("email", email)
+        Net.restPost("/rest/v1/profiles", JSONArray().put(row), at)
+        return Profile(uid, pid, first, last, age, email)
     }
 
     fun signIn(c: Context, email: String, pw: String): Boolean {
@@ -110,7 +137,11 @@ object Acc {
             val o = JSONObject(res)
             val at = o.optString("access_token")
             val uid = o.optJSONObject("user")?.optString("id") ?: ""
-            if (at.isBlank() || uid.isBlank()) { error = authMessage(o); busy = false; return false }
+            if (at.isBlank() || uid.isBlank()) {
+                error = authMessage(o); busy = false
+                android.util.Log.e("MASACC", "signin no token: " + res.take(200))
+                return false
+            }
             token = at
             val rows = JSONArray(Net.restGet("/rest/v1/profiles?select=*&id=eq." + uid, at))
             if (rows.length() > 0) {
@@ -125,9 +156,11 @@ object Acc {
                 profile = Profile(uid, pid, "", "", 0, email.trim())
             }
             save(c)
+            android.util.Log.i("MASACC", "signin ok id=" + profile?.publicId)
             busy = false
             true
         } catch (e: Exception) {
+            android.util.Log.e("MASACC", "signin failed: " + (e.message ?: "").take(200))
             error = friendly(e); busy = false; false
         }
     }
