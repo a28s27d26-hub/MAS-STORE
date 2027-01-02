@@ -309,6 +309,8 @@ if device_alive && [ -s /tmp/al-salah-old.apk ]; then
   sleep 8
   shot 16a-store-after-device-install
   echo "top activity after install: $(adb shell "dumpsys activity activities | grep -m1 topResumedActivity" 2>/dev/null)"
+  echo "=== MasLive log ==="
+  adb logcat -d -s MasLive | tail -12
   adb shell am start -n com.mas.store/.MainActivity --es open home >/dev/null 2>&1
   sleep 6
   shot 16b-store-shows-installed

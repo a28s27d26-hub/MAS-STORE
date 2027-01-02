@@ -112,7 +112,8 @@ object Store {
                 @Suppress("DEPRECATION")
                 val code = if (android.os.Build.VERSION.SDK_INT >= 28) info.longVersionCode else info.versionCode.toLong()
                 out[a.pkg] = code
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                android.util.Log.i("MasLive", "not visible: " + a.pkg + " " + e.javaClass.simpleName)
             }
         }
         return out

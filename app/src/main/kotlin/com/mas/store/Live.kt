@@ -32,6 +32,7 @@ object Live {
         val r = object : BroadcastReceiver() {
             override fun onReceive(ctx: Context, i: Intent) {
                 val pkg = i.data?.schemeSpecificPart ?: return
+                android.util.Log.i("MasLive", "event " + i.action + " " + pkg + " replacing=" + i.getBooleanExtra(Intent.EXTRA_REPLACING, false))
                 val replacing = i.getBooleanExtra(Intent.EXTRA_REPLACING, false)
                 Store.rescan()
                 Store.refresh()
@@ -47,7 +48,9 @@ object Live {
                 if (!openNow(app, pkg)) openOnResume = pkg
             }
         }
-        runCatching { ContextCompat.registerReceiver(app, r, f, ContextCompat.RECEIVER_NOT_EXPORTED) }
+        // EXPORTED: the package broadcasts come from the system, and a not-exported receiver
+        // never sees them. The filter only listens for the protected PACKAGE_* broadcasts.
+        runCatching { ContextCompat.registerReceiver(app, r, f, ContextCompat.RECEIVER_EXPORTED) }
     }
 
     private fun openNow(c: Context, pkg: String): Boolean {
