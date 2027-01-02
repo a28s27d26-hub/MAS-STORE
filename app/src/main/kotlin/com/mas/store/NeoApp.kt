@@ -42,6 +42,16 @@ fun NeoRoot(route: MutableState<Route>) {
 
     Neo.syncSystem(ctx)
     Store.checkSelfUpdate()
+    // the opening loader may last ten seconds; after that the store says it has no connection
+    var loadAttempt by remember { mutableStateOf(0) }
+    LaunchedEffect(loadAttempt) {
+        delay(10_000)
+        if (Store.loading && Store.apps.isEmpty()) {
+            Store.loading = false
+            Store.error = "timeout"
+            android.util.Log.i("MasStore", "catalog did not arrive within ten seconds")
+        }
+    }
     // routes are how notifications and the screenshot run ask for a screen
     LaunchedEffect(route.value) {
         val r = route.value
@@ -101,6 +111,16 @@ fun NeoRoot(route: MutableState<Route>) {
                     val d = detail
                     val a = auth
                     when {
+                        // nothing to show yet: the gem and a skeleton, then an honest offline state
+                        Store.apps.isEmpty() && Store.loading -> { NeoLoading() }
+                        Store.apps.isEmpty() && Store.error != null -> {
+                            NeoOffline(onRetry = {
+                                Store.error = null
+                                Store.loading = true
+                                loadAttempt++
+                                Store.refresh()
+                            })
+                        }
                         a != null -> AuthScreen(a,
                             onDone = {
                                 Store.prefs(ctx).edit().putBoolean("asked_account", true).apply()
