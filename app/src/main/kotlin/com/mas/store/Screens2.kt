@@ -60,7 +60,13 @@ fun BackRow(title: String, subtitle: String, onBack: () -> Unit) {
 }
 
 @Composable
-fun AppDetailScreen(appId: String, onBack: () -> Unit, onOpenUpdates: () -> Unit) {
+fun AppDetailScreen(
+    appId: String,
+    onBack: () -> Unit,
+    onOpenUpdates: () -> Unit,
+    openViewer: Boolean = false,
+    onViewerShown: () -> Unit = {}
+) {
     val ctx = LocalContext.current
     val app = Store.byId(appId)
     var reviews by remember { mutableStateOf<List<Review>>(emptyList()) }
@@ -77,8 +83,9 @@ fun AppDetailScreen(appId: String, onBack: () -> Unit, onOpenUpdates: () -> Unit
     }
     val installedCode = Store.installedCode(app.pkg)
     val dl = Downloads.map[app.id]
-    var viewer by remember { mutableStateOf<String?>(null) }
     val shots = app.screenshots
+    var viewer by remember { mutableStateOf(if (openViewer) shots.firstOrNull() else null) }
+    LaunchedEffect(openViewer) { if (openViewer) onViewerShown() }
     Column(
         Modifier
             .fillMaxSize()

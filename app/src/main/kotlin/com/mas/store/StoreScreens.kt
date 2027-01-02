@@ -75,14 +75,16 @@ fun StoreApp(route: androidx.compose.runtime.MutableState<Route>) {
             }
         )
     }
-    var detail by remember { mutableStateOf(if (first.open == "detail") first.app else null) }
+    var detail by remember { mutableStateOf(if (first.open == "detail" || first.open == "viewer") first.app else null) }
+    var viewerFirst by remember { mutableStateOf(first.open == "viewer") }
     var notifs by remember { mutableStateOf(first.open == "notifications") }
     var updatesOnly by remember { mutableStateOf(first.open == "updates") }
 
     LaunchedEffect(route.value) {
         val r = route.value
         when (r.open) {
-            "detail" -> { detail = r.app; updatesOnly = false; notifs = false }
+            "detail" -> { detail = r.app; viewerFirst = false; updatesOnly = false; notifs = false }
+            "viewer" -> { detail = r.app; viewerFirst = true; updatesOnly = false; notifs = false }
             "updates" -> { updatesOnly = true; notifs = false; detail = null }
             "notifications" -> { notifs = true; updatesOnly = false; detail = null }
             "search" -> { tab = 1; detail = null; updatesOnly = false; notifs = false }
@@ -116,7 +118,9 @@ fun StoreApp(route: androidx.compose.runtime.MutableState<Route>) {
                     id != null -> AppDetailScreen(
                         appId = id,
                         onBack = { detail = null },
-                        onOpenUpdates = { updatesOnly = true }
+                        onOpenUpdates = { updatesOnly = true },
+                        openViewer = viewerFirst,
+                        onViewerShown = { viewerFirst = false }
                     )
                     tab == 0 -> StoreHome(
                         onOpen = { detail = it },

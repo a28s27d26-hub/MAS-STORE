@@ -43,27 +43,22 @@ sleep 2
 adb shell am start -n com.mas.store/.MainActivity --es open detail --es app "$APP_ID" >/dev/null 2>&1
 sleep 6
 shot 03-app-detail
-# scroll to the screenshots row, capture it, then the full-screen viewer and its close
-for i in 1 2 3 4 5 6 7; do
-  if timeout 60 python3 scripts/ui.py find "shot1"; then break; fi
+for i in 1 2 3 4; do
   adb shell input swipe 540 1800 540 1100 300 >/dev/null 2>&1
   sleep 2
+  shot "03s-$i"
 done
-shot 03a-app-shots
-timeout 60 python3 scripts/ui.py tap "shot1" || true
-sleep 3
+adb shell am start -n com.mas.store/.MainActivity --es open viewer --es app "$APP_ID" >/dev/null 2>&1
+sleep 6
 shot 03c-viewer
 adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true
 sleep 3
 shot 03d-viewer-closed
-adb shell input swipe 540 1100 540 2000 300 >/dev/null 2>&1
-sleep 1
-adb shell input swipe 540 1100 540 2000 300 >/dev/null 2>&1
-sleep 2
+adb shell am start -n com.mas.store/.MainActivity --es open detail --es app "$APP_ID" >/dev/null 2>&1
+sleep 5
 adb shell input tap 540 2280 >/dev/null 2>&1
 sleep 12
 shot 03b-download-running
-adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true
 adb shell input swipe 540 1900 540 800 400 >/dev/null 2>&1
 sleep 3
 shot 04-app-detail-scroll
@@ -120,18 +115,43 @@ cap_alsalah() {
 cap_masareef() {
   adb shell monkey -p com.instinct.bitaqat -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
   sleep 9
-  timeout 60 python3 scripts/ui.py field "Mohamed" || true
+  # onboarding step 1: the name field, then «التالي»
+  adb shell input tap 540 868 >/dev/null 2>&1
   sleep 1
-  timeout 60 python3 scripts/ui.py tap "التالي" || true
-  sleep 3
-  timeout 60 python3 scripts/ui.py field "8000" || true
+  adb shell input text "Mohamed" >/dev/null 2>&1
   sleep 1
-  timeout 60 python3 scripts/ui.py tap "التالي" || true
+  adb shell input keyevent 111 >/dev/null 2>&1
+  sleep 1
+  adb shell input tap 540 1082 >/dev/null 2>&1
   sleep 3
-  for i in 1 2 3; do timeout 60 python3 scripts/ui.py tap "التالي" || true; sleep 3; done
-  sleep 2
+  # onboarding step 2: the amount field, then «التالي»
+  adb shell input tap 540 606 >/dev/null 2>&1
+  sleep 1
+  adb shell input text "8000" >/dev/null 2>&1
+  sleep 1
+  adb shell input keyevent 111 >/dev/null 2>&1
+  sleep 1
+  adb shell input tap 540 750 >/dev/null 2>&1
+  sleep 3
   shot app-masareef-1
-  timeout 60 python3 scripts/ui.py tabs masareef || true
+  adb shell input tap 540 1082 >/dev/null 2>&1
+  sleep 3
+  shot app-masareef-2
+  adb shell input tap 540 750 >/dev/null 2>&1
+  sleep 3
+  shot app-masareef-3
+  adb shell input tap 540 1082 >/dev/null 2>&1
+  sleep 3
+  shot app-masareef-4
+  sleep 1
+  shot app-masareef-5
+  n=6
+  for x in 340 550 750 930; do
+    adb shell input tap "$x" 2170 >/dev/null 2>&1
+    sleep 4
+    shot "app-masareef-$n"
+    n=$((n+1))
+  done
   adb shell am force-stop com.instinct.bitaqat >/dev/null 2>&1 || true
 }
 
@@ -140,10 +160,11 @@ cap_horror() {
   sleep 12
   adb shell input tap 1560 533 >/dev/null 2>&1
   sleep 4
+  shot app-horror-1
   adb shell input tap 1360 728 >/dev/null 2>&1
   sleep 10
-  shot app-horror-1
-  n=2
+  shot app-horror-2
+  n=3
   while [ $n -le 5 ]; do
     adb shell input tap 1200 700 >/dev/null 2>&1
     sleep 8
