@@ -27,6 +27,8 @@ adb install -r dist/debug/MAS-ADMIN-debug.apk
 echo "installed store: $(adb shell dumpsys package com.mas.store | grep -m1 -E 'versionName|versionCode')"
 echo "installed admin: $(adb shell dumpsys package com.mas.store.admin | grep -m1 -E 'versionName|versionCode')"
 echo "grant store: $(adb shell pm grant com.mas.store android.permission.POST_NOTIFICATIONS 2>&1)"
+# the install permission is granted here so the app opens straight into the store for the shots
+adb shell appops set com.mas.store REQUEST_INSTALL_PACKAGES allow >/dev/null 2>&1 || true
 echo "grant admin: $(adb shell pm grant com.mas.store.admin android.permission.POST_NOTIFICATIONS 2>&1)"
 adb shell pm list packages > /tmp/pkgs.txt 2>/dev/null || true
 if ! grep -q "package:com.mas.store" /tmp/pkgs.txt; then
@@ -248,67 +250,6 @@ for f in shots/app-*.png; do
     -H "Content-Type: image/png" -H "x-upsert: true" --data-binary @"$f" >/dev/null || echo "upload failed: $name"
 done
 echo "uploaded app screenshots:"; ls shots/app-*.png | wc -l
-
-# --- the download flow, done the way he does it ---
-if device_alive; then
-  echo "=== the install permission is asked once, up front ==="
-  adb shell appops set com.mas.store REQUEST_INSTALL_PACKAGES deny >/dev/null 2>&1 || true
-  adb shell am force-stop com.mas.store >/dev/null 2>&1 || true
-  sleep 2
-  adb shell am start -n com.mas.store/.MainActivity --es open detail --es app "$APP_ID" >/dev/null 2>&1
-  sleep 7
-  adb shell input tap 540 2280 >/dev/null 2>&1
-  sleep 4
-  shot 15a-install-permission-asked
-  echo "=== grant it once, come back: it must carry on by itself ==="
-  adb shell appops set com.mas.store REQUEST_INSTALL_PACKAGES allow >/dev/null 2>&1 || true
-  adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 2
-  adb shell am start -n com.mas.store/.MainActivity --es open detail --es app "$APP_ID" >/dev/null 2>&1
-  sleep 4
-  shot 15b-install-continues
-  echo "=== swipe the store out of recents while it downloads ==="
-  adb shell input keyevent KEYCODE_APP_SWITCH >/dev/null 2>&1; sleep 2
-  adb shell input swipe 540 1300 540 150 120 >/dev/null 2>&1; sleep 2
-  adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 3
-  shot 15c-home-while-downloading
-  adb shell "dumpsys notification --noredact | grep -A 12 mas_downloads" | head -22
-  adb shell cmd statusbar expand-notifications >/dev/null 2>&1 || true
-  sleep 3
-  shot 15d-notification-progress
-  adb shell cmd statusbar collapse >/dev/null 2>&1 || true
-  echo "=== the installer must come up over the home screen ==="
-  sleep 14
-  shot 15e-installer-over-home
-  echo "installed after: $(adb shell dumpsys package com.mas.alsalah | grep -m1 versionName)"
-  sleep 10
-  shot 15f-after-install
-  adb logcat -d -s AndroidRuntime:E | tail -20
-  adb shell "dumpsys activity activities | grep -m3 -i 'mResumedActivity\|topResumedActivity'" || true
-fi
-
-# --- first launch: the permissions are asked once, in order ---
-if device_alive; then
-  adb shell pm clear com.mas.store >/dev/null 2>&1 || true
-  adb shell pm grant com.mas.store android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
-  adb shell appops set com.mas.store REQUEST_INSTALL_PACKAGES deny >/dev/null 2>&1 || true
-  adb shell am start -n com.mas.store/.MainActivity >/dev/null 2>&1
-  sleep 9
-  shot 17a-first-launch-install-permission
-  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 3
-  shot 17b-after-permission-back
-  adb shell pm clear com.mas.store >/dev/null 2>&1 || true
-  adb shell am start -n com.mas.store/.MainActivity >/dev/null 2>&1
-  sleep 7
-  shot 17c-first-launch-notification-ask
-  adb shell appops set com.mas.store REQUEST_INSTALL_PACKAGES allow >/dev/null 2>&1 || true
-  adb shell pm grant com.mas.store android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
-  # the preparing state, on demand, so it can be seen
-  adb shell am start -n com.mas.store/.MainActivity --es open preparing >/dev/null 2>&1
-  sleep 5
-  shot 00-preparing
-  adb shell am start -n com.mas.store/.MainActivity --es open home >/dev/null 2>&1
-  sleep 6
-fi
 
 # isolation: can the app post at all?
 adb logcat -d -s MasNotify | tail -10

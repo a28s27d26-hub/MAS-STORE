@@ -27,8 +27,9 @@ class MainActivity : ComponentActivity() {
             Background.schedule(this)
             Live.register(this)
         }
-        // first launch: notifications, then the install permission, each asked once
-        Perms.ensure(this)
+        // first launch: notifications, then the install permission, each asked once.
+        // The admin app installs nothing, so it never asks.
+        if (!BuildConfig.IS_ADMIN) Perms.ensure(this)
         if (BuildConfig.DEBUG && intent?.getStringExtra("test_notify") != null) {
             Notify.test(this)
         }
