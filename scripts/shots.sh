@@ -301,6 +301,25 @@ else
   echo "no device, skipping the update notification check"
 fi
 
+# live install state: install an app on the device while the store is open and watch it react
+if device_alive && [ -s /tmp/al-salah-old.apk ]; then
+  adb shell am start -n com.mas.store/.MainActivity --es open home >/dev/null 2>&1
+  sleep 10
+  echo "install while the store is open: $(adb install -r /tmp/al-salah-old.apk 2>&1 | tail -1)"
+  sleep 8
+  shot 16a-store-after-device-install
+  echo "top activity after install: $(adb shell "dumpsys activity activities | grep -m1 topResumedActivity" 2>/dev/null)"
+  adb shell am start -n com.mas.store/.MainActivity --es open home >/dev/null 2>&1
+  sleep 6
+  shot 16b-store-shows-installed
+  adb shell am start -n com.mas.store/.MainActivity --es open detail --es app "$APP_ID" >/dev/null 2>&1
+  sleep 5
+  shot 16c-detail-installed
+  adb shell pm uninstall com.mas.alsalah >/dev/null 2>&1 || true
+  sleep 6
+  shot 16d-after-uninstall
+fi
+
 # publish the app screenshots into the store bucket
 for f in shots/app-*.png; do
   [ -s "$f" ] || { echo "skipping empty $f"; continue; }
