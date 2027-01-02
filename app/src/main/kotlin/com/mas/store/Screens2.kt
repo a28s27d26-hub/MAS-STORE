@@ -554,7 +554,7 @@ fun Field(
     value: String,
     onChange: (String) -> Unit,
     single: Boolean = true,
-    height: Float = 54f,
+    height: Float = 64f,
     secret: Boolean = false
 ) {
     var shown by remember { mutableStateOf(true) }   // visible while typing; the eye hides it
@@ -562,22 +562,32 @@ fun Field(
         Box(
             Modifier
                 .fillMaxSize()
-                .padding(start = s(14f), end = s(if (secret) 44f else 14f), top = s(7f), bottom = s(7f))
+                .padding(start = s(14f), end = s(if (secret) 46f else 14f)),
+            contentAlignment = Alignment.CenterStart
         ) {
-            Column(Modifier.fillMaxSize()) {
+            // label above the value, the pair centred in the field, with a fixed line height so the
+            // text and the dots never sink into the bottom border
+            Column(
+                Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.Center
+            ) {
                 BzText(label, 7.5f, FontWeight.Black, Color(0xFFB9A489), letterSpacing = 1.4f)
-                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                    BasicTextField(
-                        value = value,
-                        onValueChange = onChange,
-                        singleLine = single,
-                        textStyle = TextStyle(color = Bz.text, fontSize = ts(11.5f), fontFamily = Cairo),
-                        cursorBrush = androidx.compose.ui.graphics.SolidColor(Bz.gold),
-                        visualTransformation = if (shown) androidx.compose.ui.text.input.VisualTransformation.None
-                        else androidx.compose.ui.text.input.PasswordVisualTransformation(),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
+                Spacer(Modifier.height(s(4f)))
+                BasicTextField(
+                    value = value,
+                    onValueChange = onChange,
+                    singleLine = single,
+                    textStyle = TextStyle(
+                        color = Bz.text,
+                        fontSize = ts(11.5f),
+                        lineHeight = ts(15f),
+                        fontFamily = Cairo
+                    ),
+                    cursorBrush = androidx.compose.ui.graphics.SolidColor(Bz.gold),
+                    visualTransformation = if (shown) androidx.compose.ui.text.input.VisualTransformation.None
+                    else androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
             if (secret) {
                 Box(

@@ -182,8 +182,10 @@ fun AdminLogin(onDone: (String) -> Unit) {
                         if (!busy && key.length >= 6) {
                             busy = true; msg = null
                             scope.launch {
-                                val t = runCatching { Repo.adminLogin(key) }.getOrNull()
-                                if (t != null) onDone(t) else msg = "المفتاح غير صحيح"
+                                val res = runCatching { Repo.adminLogin(key) }
+                                if (res.isSuccess && res.getOrNull() != null) onDone(res.getOrNull()!!)
+                                else if (res.isFailure) msg = "مفيش اتصال بالسيرفر — اتأكد من النت وجرب تاني"
+                                else msg = "المفتاح غير صحيح"
                                 busy = false
                             }
                         }
@@ -195,15 +197,15 @@ fun AdminLogin(onDone: (String) -> Unit) {
                     }
                 }
                 Spacer(Modifier.height(s(10f)))
-                if (hasKey == false) {
-                    Box(
-                        Modifier.fillMaxWidth().height(s(44f)).clickable {
-                            key = ""; key2 = ""; msg = null; mode = "create"
-                        },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        BzText("أول مرة؟ اعمل مفتاح جديد", 11.5f, FontWeight.Black, Bz.gold)
-                    }
+                // always offered: if a key already exists the server refuses and says so, which is
+                // far better than hiding the way in when the "is there a key?" call cannot answer
+                Box(
+                    Modifier.fillMaxWidth().height(s(44f)).clickable {
+                        key = ""; key2 = ""; msg = null; mode = "create"
+                    },
+                    contentAlignment = Alignment.Center
+                ) {
+                    BzText("أول مرة؟ اعمل مفتاح جديد", 11.5f, FontWeight.Black, Bz.gold)
                 }
                 Box(
                     Modifier.fillMaxWidth().height(s(40f)).clickable {
@@ -235,10 +237,14 @@ fun AdminLogin(onDone: (String) -> Unit) {
                                     msg = "المفتاحين مش زي بعض"
                                 } else {
                                     val code = recoveryCode()
-                                    val t = runCatching { Repo.adminBootstrap(key, code) }.getOrNull()
-                                    if (t != null) {
+                                    val res = runCatching { Repo.adminBootstrap(key, code) }
+                                    if (res.isSuccess && res.getOrNull() != null) {
                                         shownCode = code
                                         mode = "recovery"
+                                    } else if (res.isFailure) {
+                                        // nothing about the check matters here: if the server cannot be
+                                        // reached we say so and keep what he typed so he can retry
+                                        msg = "مفيش اتصال بالسيرفر — اتأكد من النت وجرب تاني"
                                     } else {
                                         msg = "فيه مفتاح موجود بالفعل — استخدم «نسيت المفتاح؟»"
                                         hasKey = true
@@ -277,8 +283,10 @@ fun AdminLogin(onDone: (String) -> Unit) {
                         if (!busy && recovery.length >= 8 && newKey.length >= 6) {
                             busy = true; msg = null
                             scope.launch {
-                                val t = runCatching { Repo.adminResetKey(recovery, newKey) }.getOrNull()
-                                if (t != null) onDone(t) else msg = "كود الاسترجاع مش صح"
+                                val res = runCatching { Repo.adminResetKey(recovery, newKey) }
+                                if (res.isSuccess && res.getOrNull() != null) onDone(res.getOrNull()!!)
+                                else if (res.isFailure) msg = "مفيش اتصال بالسيرفر — اتأكد من النت وجرب تاني"
+                                else msg = "كود الاسترجاع مش صح"
                                 busy = false
                             }
                         }
