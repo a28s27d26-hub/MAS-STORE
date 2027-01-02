@@ -95,22 +95,18 @@ sleep 3
 shot 15e-notification-progress
 adb shell cmd statusbar collapse >/dev/null 2>&1 || true
 
-# 5. when it finishes: the installer must be reachable over whatever app he is in
+# 5. when it finishes the button reads «اضغط للتثبيت» and he taps it himself
 for i in 1 2 3 4 5 6 7 8; do
   sleep 5
-  shot "15f-$i-when-done"
-  if adb shell "dumpsys notification --noredact | grep -q 'id=4311'"; then
-    echo "install-ready notification is up at step $i"
-    break
-  fi
+  adb shell am start -n com.mas.store/.MainActivity --es open detail --es app "$APP_ID" >/dev/null 2>&1
+  sleep 3
+  dump_ui
+  if grep -q "اضغط للتثبيت" /tmp/ui.xml; then echo "ready to install at step $i"; break; fi
 done
-adb shell cmd statusbar expand-notifications >/dev/null 2>&1 || true
-sleep 3
-shot 15g-install-ready-notification
-tap_text "اضغط لتثبيت" || adb shell input tap 540 300
+shot 15f-ready-to-install
+tap_text "اضغط للتثبيت" || adb shell input tap 940 690
 sleep 6
-shot 15h-system-installer
-adb shell cmd statusbar collapse >/dev/null 2>&1 || true
+shot 15g-system-installer
 
 # 6. install it with the system button, then it must open by itself
 tap_text "تثبيت" || tap_text "تحديث" || adb shell input tap 890 2260
