@@ -219,7 +219,7 @@ private fun SectionRow(title: String, action: String, onSeeAll: () -> Unit) {
 private fun HeroCard(app: App, onOpen: (String) -> Unit) {
     NeoPanel(Modifier.fillMaxWidth(), radius = 24f) {
         Row(
-            Modifier.fillMaxWidth().clickable { onOpen(app.id) }.padding(horizontal = 14.dp, vertical = 12.dp),
+            Modifier.fillMaxWidth().clickable { onOpen(app.id) }.padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             AppIconTile(app, 56f, 17f)
@@ -227,11 +227,11 @@ private fun HeroCard(app: App, onOpen: (String) -> Unit) {
             // the text block hugs the icon with its lines centred, as in the mockup
             Column(Modifier.weight(1f, fill = false), horizontalAlignment = Alignment.CenterHorizontally) {
                 NText(t("featured"), 9.5f, Neo.accent, FontWeight.SemiBold, spacing = 0.3f)
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(3.dp))
                 NText(app.name, 18f, Neo.text, FontWeight.SemiBold)
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(3.dp))
                 NText(app.description, 9.5f, Neo.dim, align = TextAlign.Center, maxLines = 2)
-                Spacer(Modifier.height(7.dp))
+                Spacer(Modifier.height(6.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     NText(sizeLabel(app.apkSize), 9.5f, Neo.text, FontWeight.SemiBold, maxLines = 1)
                     NText("  ·  " + countLabel(app.downloads) + " " + t("downloads_word") +

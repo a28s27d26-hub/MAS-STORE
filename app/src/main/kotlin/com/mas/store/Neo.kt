@@ -105,7 +105,7 @@ fun NText(
         maxLines = maxLines,
         letterSpacing = spacing.sp,
         fontFamily = if (arabic) Cairo else null,
-        style = TextStyle(lineHeight = (size * 1.45f).sp)
+        style = TextStyle(lineHeight = (size * 1.32f).sp)
     )
 }
 
