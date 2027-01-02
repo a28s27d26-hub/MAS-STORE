@@ -84,3 +84,39 @@ fun BackRow(title: String, caption: String, onBack: () -> Unit) {
         Spacer(Modifier.weight(1f))
     }
 }
+
+/** Arabic month for an ISO date, used by the admin's «today» line. */
+fun monthAr(iso: String): String {
+    val months = listOf(
+        "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+        "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"
+    )
+    val m = Regex("(\\d{4})-(\\d{2})-(\\d{2})").find(iso) ?: return iso
+    val mi = (m.groupValues[2].toIntOrNull() ?: 1) - 1
+    val d = m.groupValues[3].toIntOrNull() ?: 1
+    return if (mi in months.indices) ar(d) + " " + months[mi] else iso
+}
+
+/** The store icon of an app: the uploaded image, or the first letter on a bronze tile. */
+@Composable
+fun AppIcon(a: App, size: Float, radius: Float, font: Float) {
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(s(radius))
+    Box(
+        Modifier
+            .size(s(size))
+            .clip(shape)
+            .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(Bz.c1, Bz.c4)))
+    ) {
+        if (a.iconUrl.isNotBlank()) {
+            coil.compose.AsyncImage(
+                model = a.iconUrl,
+                contentDescription = a.name,
+                modifier = Modifier.fillMaxSize().clip(shape)
+            )
+        } else {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                BzText(a.letter, font, FontWeight.Black, Bz.ink)
+            }
+        }
+    }
+}

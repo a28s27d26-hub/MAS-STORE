@@ -86,7 +86,12 @@ fun NeoRoot(route: MutableState<Route>) {
 
 @Composable
 fun NeoBar(selected: Int, onSelect: (Int) -> Unit) {
-    val items = listOf(Triple("home", t("tab_store")), Triple("games", t("tab_games")), Triple("dl", t("tab_downloads")), Triple("user", t("tab_account")))
+    val items = listOf(
+        "home" to t("tab_store"),
+        "games" to t("tab_games"),
+        "dl" to t("tab_downloads"),
+        "user" to t("tab_account")
+    )
     Box(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp)) {
         NeoPanel(Modifier.fillMaxWidth().height(74.dp), radius = 30f, level = 0.8f) {
             Row(Modifier.fillMaxSize().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
