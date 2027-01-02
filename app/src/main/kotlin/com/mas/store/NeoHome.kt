@@ -96,24 +96,24 @@ fun HomeScreen(
             contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 10.dp, bottom = 18.dp)
         ) {
             item { HeaderRow(onBell) }
-            item { Spacer(Modifier.height(18.dp)) }
-            item { SearchRow(query) { query = it } }
             item { Spacer(Modifier.height(14.dp)) }
+            item { SearchRow(query) { query = it } }
+            item { Spacer(Modifier.height(10.dp)) }
             item { CategorySegment(if (gamesOnly) 1 else cat) { cat = it } }
-            item { Spacer(Modifier.height(20.dp)) }
+            item { Spacer(Modifier.height(16.dp)) }
 
             if (featured != null) {
                 item { SectionRow(t("for_you"), t("newest"), onSeeAll = { onSeeAll(if (gamesOnly) 1 else cat) }) }
-                item { Spacer(Modifier.height(12.dp)) }
+                item { Spacer(Modifier.height(10.dp)) }
                 item { HeroCard(featured, onOpen) }
-                item { Spacer(Modifier.height(20.dp)) }
+                item { Spacer(Modifier.height(16.dp)) }
             }
             if (others.isNotEmpty()) {
                 item { SectionRow(t("all_apps"), t("see_all"), onSeeAll = { onSeeAll(if (gamesOnly) 1 else cat) }) }
                 item { Spacer(Modifier.height(12.dp)) }
                 itemsIndexed(others) { i, a ->
                     AppRow(a, onOpen, primary = i == 0)
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(10.dp))
                 }
             }
             // «آخر التحديثات»: the newest releases in the catalogue, with what changed
@@ -126,7 +126,7 @@ fun HomeScreen(
                     val note = t("release") + " " + a.versionName +
                         (if (a.changelog.isNotBlank()) " — " + a.changelog.take(34) else "")
                     AppRow(a, onOpen, primary = false, note = note)
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(10.dp))
                 }
             }
         }
@@ -138,14 +138,14 @@ fun HomeScreen(
 private fun HeaderRow(onBell: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(horizontalAlignment = Alignment.End) {
-            NText(t("store"), 25f, Neo.text, FontWeight.Bold, spacing = -0.4f)
+            NText(t("store"), 21.5f, Neo.text, FontWeight.Bold, spacing = -0.4f)
             Spacer(Modifier.height(3.dp))
-            NText(ar(Store.apps.size) + " " + t("apps_today"), 11.5f, Neo.dim)
+            NText(ar(Store.apps.size) + " " + t("apps_today"), 10f, Neo.dim)
         }
         Spacer(Modifier.weight(1f))
-        NeoPanel(Modifier.size(46.dp), radius = 23f, level = 0.7f) {
+        NeoPanel(Modifier.size(42.dp), radius = 21f, level = 0.7f) {
             Box(Modifier.fillMaxSize().clickable { onBell() }, contentAlignment = Alignment.Center) {
-                BzIcon("bell", 19f, Neo.text)
+                BzIcon("bell", 17f, Neo.text)
             }
         }
     }
@@ -153,23 +153,23 @@ private fun HeaderRow(onBell: () -> Unit) {
 
 @Composable
 private fun SearchRow(query: String, onChange: (String) -> Unit) {
-    NeoInset(Modifier.fillMaxWidth().height(54.dp), radius = 27f) {
+    NeoInset(Modifier.fillMaxWidth().height(46.dp), radius = 23f) {
         Row(Modifier.fillMaxSize().padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-            BzIcon("search", 18f, Neo.dim)
+            BzIcon("search", 16f, Neo.dim)
             Spacer(Modifier.width(12.dp))
             Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                if (query.isEmpty()) NText(t("search_hint"), 13.5f, Neo.dim, maxLines = 1)
+                if (query.isEmpty()) NText(t("search_hint"), 12.5f, Neo.dim, maxLines = 1)
                 BasicTextField(
                     value = query,
                     onValueChange = onChange,
                     singleLine = true,
-                    textStyle = neoStyle(13.5f),
+                    textStyle = neoStyle(12.5f),
                     cursorBrush = SolidColor(Neo.accent),
                     modifier = Modifier.fillMaxWidth()
                 )
             }
             Spacer(Modifier.width(10.dp))
-            BzIcon("filter", 18f, Neo.dim)
+            BzIcon("filter", 16f, Neo.dim)
         }
     }
 }
@@ -177,19 +177,19 @@ private fun SearchRow(query: String, onChange: (String) -> Unit) {
 @Composable
 private fun CategorySegment(selected: Int, onSelect: (Int) -> Unit) {
     val labels = listOf(t("all"), t("games"), t("tools"), t("deen"))
-    NeoInset(Modifier.fillMaxWidth().height(54.dp), radius = 27f) {
+    NeoInset(Modifier.fillMaxWidth().height(46.dp), radius = 23f) {
         Row(Modifier.fillMaxSize().padding(5.dp), verticalAlignment = Alignment.CenterVertically) {
             labels.forEachIndexed { i, label ->
                 val on = i == selected
                 Box(Modifier.weight(1f).fillMaxHeight()) {
                     if (on) {
-                        NeoPanel(Modifier.fillMaxSize(), radius = 22f, level = 0.55f) {}
+                        NeoPanel(Modifier.fillMaxSize(), radius = 19f, level = 0.55f) {}
                     }
                     Box(
                         Modifier.fillMaxSize().clickable { onSelect(i) },
                         contentAlignment = Alignment.Center
                     ) {
-                        NText(label, 13f, if (on) Neo.text else Neo.dim, if (on) FontWeight.Bold else FontWeight.Normal)
+                        NText(label, 12f, if (on) Neo.text else Neo.dim, if (on) FontWeight.Bold else FontWeight.Normal)
                     }
                 }
             }
@@ -200,10 +200,10 @@ private fun CategorySegment(selected: Int, onSelect: (Int) -> Unit) {
 @Composable
 private fun SectionRow(title: String, action: String, onSeeAll: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        NText(title, 15.5f, Neo.text, FontWeight.Bold)
+        NText(title, 13.5f, Neo.text, FontWeight.Bold)
         Spacer(Modifier.weight(1f))
         Box(Modifier.clickable { onSeeAll() }) {
-            NText(action, 11.5f, Neo.dim)
+            NText(action, 10.5f, Neo.dim)
         }
     }
 }
@@ -212,22 +212,22 @@ private fun SectionRow(title: String, action: String, onSeeAll: () -> Unit) {
 private fun HeroCard(app: App, onOpen: (String) -> Unit) {
     NeoPanel(Modifier.fillMaxWidth(), radius = 24f) {
         Row(
-            Modifier.fillMaxWidth().clickable { onOpen(app.id) }.padding(18.dp),
+            Modifier.fillMaxWidth().clickable { onOpen(app.id) }.padding(15.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            AppIconTile(app, 86f, 24f)
-            Spacer(Modifier.width(16.dp))
+            AppIconTile(app, 74f, 20f)
+            Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
-                NText(t("featured"), 10.5f, Neo.accent, FontWeight.Bold, spacing = 0.4f)
+                NText(t("featured"), 9.5f, Neo.accent, FontWeight.Bold, spacing = 0.4f)
                 Spacer(Modifier.height(6.dp))
-                NText(app.name, 24f, Neo.text, FontWeight.Bold)
+                NText(app.name, 20f, Neo.text, FontWeight.Bold)
                 Spacer(Modifier.height(6.dp))
-                NText(app.description.take(48), 11.5f, Neo.dim, align = TextAlign.End, maxLines = 2)
+                NText(app.description.take(40), 10.5f, Neo.dim, align = TextAlign.End, maxLines = 2)
                 Spacer(Modifier.height(10.dp))
                 NText(
                     sizeLabel(app.apkSize) + "  ·  " + countLabel(app.downloads) + " " + t("downloads_word") +
                         "  ·  " + ratingLabel(app.rating) + " ★",
-                    10f, Neo.dim, maxLines = 1
+                    9f, Neo.dim, maxLines = 1
                 )
             }
         }
@@ -238,19 +238,19 @@ private fun HeroCard(app: App, onOpen: (String) -> Unit) {
 private fun AppRow(app: App, onOpen: (String) -> Unit, primary: Boolean = true, note: String? = null) {
     NeoPanel(Modifier.fillMaxWidth(), radius = 22f, level = 0.75f) {
         Row(
-            Modifier.fillMaxWidth().clickable { onOpen(app.id) }.padding(horizontal = 14.dp, vertical = 14.dp),
+            Modifier.fillMaxWidth().clickable { onOpen(app.id) }.padding(horizontal = 12.dp, vertical = 11.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            AppIconTile(app, 56f, 17f)
-            Spacer(Modifier.width(14.dp))
+            AppIconTile(app, 46f, 15f)
+            Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
-                NText(app.name, 16f, Neo.text, FontWeight.Bold)
+                NText(app.name, 14f, Neo.text, FontWeight.Bold)
                 Spacer(Modifier.height(4.dp))
-                NText(note ?: app.description.take(30), 10.5f, Neo.dim, maxLines = 1)
+                NText(note ?: app.description.take(28), 9.5f, Neo.dim, maxLines = 1)
                 Spacer(Modifier.height(5.dp))
                 NText(
                     sizeLabel(app.apkSize) + "  ·  " + countLabel(app.downloads) + " " + t("downloads_word"),
-                    9.5f, Neo.faint, maxLines = 1
+                    8.5f, Neo.faint, maxLines = 1
                 )
             }
             Spacer(Modifier.width(12.dp))
@@ -294,7 +294,7 @@ fun InstallButton(app: App, lead: Boolean = true) {
         State.ERROR -> t("retry")
     }
     val primary = st == State.INSTALL && lead
-    val mod = Modifier.width(74.dp).height(36.dp)
+    val mod = Modifier.width(68.dp).height(32.dp)
     val act = {
         when (st) {
             State.OPEN -> openApp(ctx, app.pkg)
@@ -304,9 +304,9 @@ fun InstallButton(app: App, lead: Boolean = true) {
         }
     }
     if (primary) {
-        NeoPrimary(mod, radius = 13f, onClick = act, label = label, size = 12.5f)
+        NeoPrimary(mod, radius = 12f, onClick = act, label = label, size = 11.5f)
     } else {
-        NeoQuiet(mod, radius = 13f, onClick = act, label = label, size = 12.5f,
+        NeoQuiet(mod, radius = 12f, onClick = act, label = label, size = 11.5f,
             tint = if (st == State.DOWNLOADING || st == State.WAITING) Neo.dim else Neo.accent)
     }
 }
