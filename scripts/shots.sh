@@ -183,15 +183,16 @@ cap_horror() {
 
 # --- catalogue app screenshots, bounded: a stuck device must not block the release ---
 caps() {
-  echo "installing masareef for screenshots"
-  curl -sSL --max-time 300 -o /tmp/masareef.apk "$SUPABASE_URL/storage/v1/object/public/store/apk/almasareef-1.2.7.apk"
-  adb install -r /tmp/masareef.apk
-  cap_masareef
   cap_alsalah
   echo "installing the horror game for screenshots"
   curl -sSL --max-time 300 -o /tmp/horror.apk "https://github.com/mas2026zoom-dotcom/-/releases/download/horror-4.1.6/horror-house-4.1.6.apk"
   adb install -r /tmp/horror.apk
   cap_horror
+  # masareef last: it is a WebView app and the emulator's software GPU sometimes dies on it
+  echo "installing masareef for screenshots"
+  curl -sSL --max-time 300 -o /tmp/masareef.apk "$SUPABASE_URL/storage/v1/object/public/store/apk/almasareef-1.2.7.apk"
+  adb install -r /tmp/masareef.apk
+  cap_masareef
 }
 timeout 600 bash -c "$(declare -f adb device_alive shot cap_alsalah cap_masareef cap_horror caps); caps" || echo "catalogue capture stopped early"
 
