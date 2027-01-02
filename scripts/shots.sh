@@ -302,7 +302,13 @@ else
 fi
 
 # live install state: install an app on the device while the store is open and watch it react
+ALS_ID=$(curl -sS "$SUPABASE_URL/rest/v1/apps?select=id&package_name=eq.com.mas.alsalah" \
+  -H "apikey: $SUPABASE_ANON" -H "Authorization: Bearer $SUPABASE_ANON" \
+  | python3 -c "import json,sys;d=json.load(sys.stdin);print(d[0]['id'] if d else '')")
+echo "alsalah id: $ALS_ID"
 if device_alive && [ -s /tmp/al-salah-old.apk ]; then
+  adb shell pm uninstall com.mas.alsalah >/dev/null 2>&1 || true
+  sleep 3
   adb shell am start -n com.mas.store/.MainActivity --es open home >/dev/null 2>&1
   sleep 10
   echo "install while the store is open: $(adb install -r /tmp/al-salah-old.apk 2>&1 | tail -1)"
@@ -314,7 +320,7 @@ if device_alive && [ -s /tmp/al-salah-old.apk ]; then
   adb shell am start -n com.mas.store/.MainActivity --es open home >/dev/null 2>&1
   sleep 6
   shot 16b-store-shows-installed
-  adb shell am start -n com.mas.store/.MainActivity --es open detail --es app "$APP_ID" >/dev/null 2>&1
+  adb shell am start -n com.mas.store/.MainActivity --es open detail --es app "$ALS_ID" >/dev/null 2>&1
   sleep 5
   shot 16c-detail-installed
   adb shell pm uninstall com.mas.alsalah >/dev/null 2>&1 || true
