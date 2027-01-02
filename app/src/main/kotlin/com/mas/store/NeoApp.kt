@@ -281,7 +281,7 @@ fun AccountScreen(onAuth: (String) -> Unit, bottomBar: @Composable () -> Unit) {
                         Spacer(Modifier.height(6.dp))
                         NText(t("signup_sub"), 11f, Neo.dim, align = TextAlign.Center)
                         Spacer(Modifier.height(16.dp))
-                        NeoPrimary(Modifier.fillMaxWidth().height(50.dp), radius = 16f, onClick = { onAuth("signup") }, label = t("sign_in"), size = 14f)
+                        NeoPrimary(Modifier.fillMaxWidth().height(50.dp), radius = 16f, onClick = { onAuth("signin") }, label = t("sign_in"), size = 14f)
                         Spacer(Modifier.height(10.dp))
                         Box(Modifier.clickable { onAuth("signup") }) { NText(t("no_account"), 11.5f, Neo.accent) }
                     }

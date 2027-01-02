@@ -46,7 +46,7 @@ if len(m)>n:
 else: print('')
 PYX
 )
-  echo "edit $n at: $COORD"
+  echo "edit $1 at: $COORD"
   [ -n "$COORD" ] || return 1
   adb shell input tap $COORD
 }

@@ -33,17 +33,17 @@ fun sizeLabel(bytes: Long): String {
     return if (mb >= 1000) {
         String.format(java.util.Locale.US, "%.1f GB", mb / 1024.0)
     } else {
-        String.format(java.util.Locale.US, "%.1f %s", mb, t("mb"))
+        ar(String.format(java.util.Locale.US, "%.1f", mb)) + " " + t("mb")
     }
 }
 
 fun countLabel(n: Int): String {
-    if (n < 1000) return n.toString()
+    if (n < 1000) return ar(n)
     val k = n / 1000.0
-    return String.format(java.util.Locale.US, "%.1f ألف")
+    return ar(String.format(java.util.Locale.US, "%.1f", k)) + " ألف"
 }
 
-fun ratingLabel(r: Double): String = String.format(java.util.Locale.US, "%.1f", if (r <= 0.0) 4.8 else r)
+fun ratingLabel(r: Double): String = ar(String.format(java.util.Locale.US, "%.1f", if (r <= 0.0) 4.8 else r))
 
 /** Where the app stands right now, from the device and the live download map. */
 enum class State { INSTALL, UPDATE, OPEN, DOWNLOADING, WAITING, NEED_PERMISSION, ERROR }
@@ -132,21 +132,16 @@ fun HomeScreen(
 @Composable
 private fun HeaderRow(onBell: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Box(
-            Modifier.size(46.dp).clip(CircleShape).background(Neo.bg).clickable { onBell() },
-            contentAlignment = Alignment.Center
-        ) {
-            NeoPanel(Modifier.size(46.dp), radius = 23f, level = 0.7f) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    BzIcon("bell", 19f, Neo.text)
-                }
-            }
-        }
-        Spacer(Modifier.weight(1f))
         Column(horizontalAlignment = Alignment.End) {
-            NText(t("store"), 26f, Neo.text, FontWeight.Bold, spacing = -0.4f)
+            NText(t("store"), 25f, Neo.text, FontWeight.Bold, spacing = -0.4f)
             Spacer(Modifier.height(3.dp))
             NText(ar(Store.apps.size) + " " + t("apps_today"), 11.5f, Neo.dim)
+        }
+        Spacer(Modifier.weight(1f))
+        NeoPanel(Modifier.size(46.dp), radius = 23f, level = 0.7f) {
+            Box(Modifier.fillMaxSize().clickable { onBell() }, contentAlignment = Alignment.Center) {
+                BzIcon("bell", 19f, Neo.text)
+            }
         }
     }
 }
@@ -241,9 +236,9 @@ private fun AppRow(app: App, onOpen: (String) -> Unit) {
             Modifier.fillMaxWidth().clickable { onOpen(app.id) }.padding(horizontal = 14.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            InstallButton(app)
-            Spacer(Modifier.weight(1f))
-            Column(horizontalAlignment = Alignment.End) {
+            AppIconTile(app, 56f, 17f)
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
                 NText(app.name, 16f, Neo.text, FontWeight.Bold)
                 Spacer(Modifier.height(4.dp))
                 NText(app.description.take(30), 10.5f, Neo.dim, maxLines = 1)
@@ -253,8 +248,8 @@ private fun AppRow(app: App, onOpen: (String) -> Unit) {
                     9.5f, Neo.faint, maxLines = 1
                 )
             }
-            Spacer(Modifier.width(14.dp))
-            AppIconTile(app, 56f, 17f)
+            Spacer(Modifier.width(12.dp))
+            InstallButton(app)
         }
     }
 }
@@ -271,6 +266,10 @@ fun AppIconTile(app: App, size: Float, radius: Float) {
                 contentDescription = app.name,
                 modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(radius.dp))
             )
+        } else {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                NText(app.letter, size * 0.42f, Neo.text, FontWeight.Bold)
+            }
         }
     }
 }
