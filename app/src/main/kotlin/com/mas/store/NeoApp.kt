@@ -579,10 +579,13 @@ fun DetailScreen(appId: String, onBack: () -> Unit) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
                 NText(app.name, 24f, Neo.text, FontWeight.Bold)
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(5.dp))
+                // the size is its own prominent line, English with Latin digits
+                NText(sizeLabel(app.apkSize), 16f, Neo.text, FontWeight.Bold)
+                Spacer(Modifier.height(7.dp))
                 NText(app.developer, 11.5f, Neo.dim)
                 Spacer(Modifier.height(8.dp))
-                NText(sizeLabel(app.apkSize) + " · " + countLabel(app.downloads) + " " + t("downloads_word") + " · " + ratingLabel(app.rating) + " ★", 10.5f, Neo.dim)
+                NText(countLabel(app.downloads) + " " + t("downloads_word") + " · " + ratingLabel(app.rating) + " ★", 10.5f, Neo.dim)
             }
             Spacer(Modifier.width(14.dp))
             AppIconTile(app, 84f, 24f)
@@ -614,8 +617,6 @@ fun DetailScreen(appId: String, onBack: () -> Unit) {
         Spacer(Modifier.height(20.dp))
         Row(Modifier.fillMaxWidth()) {
             InfoCell(t("version"), app.versionName, Modifier.weight(1f))
-            Spacer(Modifier.width(12.dp))
-            InfoCell(t("field_size"), sizeLabel(app.apkSize), Modifier.weight(1f))
             Spacer(Modifier.width(12.dp))
             InfoCell(t("requirement"), app.minAndroid, Modifier.weight(1f))
         }

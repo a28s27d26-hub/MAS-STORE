@@ -225,11 +225,11 @@ private fun HeroCard(app: App, onOpen: (String) -> Unit) {
                 Spacer(Modifier.height(6.dp))
                 NText(app.description.take(40), 10.5f, Neo.dim, align = TextAlign.End, maxLines = 2)
                 Spacer(Modifier.height(10.dp))
-                NText(
-                    sizeLabel(app.apkSize) + "  ·  " + countLabel(app.downloads) + " " + t("downloads_word") +
-                        "  ·  " + ratingLabel(app.rating) + " ★",
-                    9f, Neo.dim, maxLines = 1
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    NText(sizeLabel(app.apkSize), 10.5f, Neo.text, FontWeight.Bold, maxLines = 1)
+                    NText("  ·  " + countLabel(app.downloads) + " " + t("downloads_word") +
+                        "  ·  " + ratingLabel(app.rating) + " ★", 9f, Neo.dim, maxLines = 1)
+                }
             }
         }
     }
@@ -249,10 +249,10 @@ private fun AppRow(app: App, onOpen: (String) -> Unit, primary: Boolean = true, 
                 Spacer(Modifier.height(4.dp))
                 NText(note ?: app.description.take(28), 9.5f, Neo.dim, maxLines = 1)
                 Spacer(Modifier.height(5.dp))
-                NText(
-                    sizeLabel(app.apkSize) + "  ·  " + countLabel(app.downloads) + " " + t("downloads_word"),
-                    8.5f, Neo.faint, maxLines = 1
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    NText(sizeLabel(app.apkSize), 10.5f, Neo.text, FontWeight.Bold, maxLines = 1)
+                    NText("  ·  " + countLabel(app.downloads) + " " + t("downloads_word"), 9f, Neo.faint, maxLines = 1)
+                }
             }
             Spacer(Modifier.width(12.dp))
             InstallButton(app, primary)
