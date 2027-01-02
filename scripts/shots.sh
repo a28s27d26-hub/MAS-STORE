@@ -63,7 +63,7 @@ adb shell settings put secure show_ime_with_hard_keyboard 1 >/dev/null 2>&1 || t
 adb shell wm dismiss-keyguard >/dev/null 2>&1 || true
 sleep 10
 
-adb install -r dist/MAS-STORE-1.0.0.apk
+adb install -r dist/MAS-STORE-1.0.1.apk
 adb install -r dist/debug/MAS-ADMIN-debug.apk
 adb shell pm grant com.mas.store android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
 adb shell appops set com.mas.store REQUEST_INSTALL_PACKAGES allow >/dev/null 2>&1 || true
@@ -155,6 +155,19 @@ sleep 4
 shot 06-account-signed-in
 echo "profile: $(adb shell "run-as com.mas.store cat /data/data/com.mas.store/shared_prefs/mas_store.xml 2>/dev/null | grep acc_profile" | head -2)"
 echo "account log:"; adb shell logcat -d -s MASACC:I MASACC:E | tail -8 || true
+
+# the store's own update prompt: available now, then forced
+adb shell am start -n com.mas.store/.MainActivity --es open home --es upd demo --es upfdays 8 >/dev/null 2>&1
+sleep 6
+shot 06b-update-available
+tap_text "بعدين" || tap_text "Later" || echo "later button not found"
+sleep 2
+adb shell am start -n com.mas.store/.MainActivity --es open home --es upd demo --es upfdays 0 >/dev/null 2>&1
+sleep 6
+shot 06c-update-forced
+echo "update log:"; adb shell logcat -d -s MasStore:I | tail -4 || true
+adb shell am force-stop com.mas.store >/dev/null 2>&1
+sleep 2
 
 # light theme, by tapping the real switch in «حسابي»
 adb shell am start -n com.mas.store/.MainActivity --es open account >/dev/null 2>&1

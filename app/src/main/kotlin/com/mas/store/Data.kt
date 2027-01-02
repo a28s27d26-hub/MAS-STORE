@@ -10,8 +10,8 @@ import java.net.URL
 object Cfg {
     const val URL = "https://swilkkirhaaxbzckoeql.supabase.co"
     const val ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN3aWxra2lyaGFheGJ6Y2tvZXFsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MzY3MjAsImV4cCI6MjExMzExMjcyMH0.0omk3aAXPmumvjBhp8COuWUcsGlk-bxagw9giD2WeAE"
-    const val VERSION = "1.0.0"
-    const val VERSION_CODE = 1
+    const val VERSION = "1.0.1"
+    const val VERSION_CODE = 2
 }
 
 object Net {

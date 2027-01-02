@@ -47,7 +47,7 @@ adb shell settings put global heads_up_notifications_enabled 1 >/dev/null 2>&1 |
 adb shell wm dismiss-keyguard >/dev/null 2>&1 || true
 sleep 10
 
-adb install -r dist/MAS-STORE-1.0.0.apk
+adb install -r dist/MAS-STORE-1.0.1.apk
 echo "installed: $(adb shell dumpsys package com.mas.store | grep -m1 versionName)"
 
 APP_ID=$(curl -sS "$SUPABASE_URL/rest/v1/apps?select=id&published=eq.true&limit=1" \

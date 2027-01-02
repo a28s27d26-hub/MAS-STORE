@@ -41,6 +41,7 @@ fun NeoRoot(route: MutableState<Route>) {
     var seeAll by remember { mutableStateOf<Int?>(null) }
 
     Neo.syncSystem(ctx)
+    Store.checkSelfUpdate()
     // routes are how notifications and the screenshot run ask for a screen
     LaunchedEffect(route.value) {
         val r = route.value
@@ -60,6 +61,37 @@ fun NeoRoot(route: MutableState<Route>) {
         if (Acc.profile == null && !Store.prefs(ctx).getBoolean("asked_account", false)) {
             auth = "signup"
         }
+    }
+    // the store's own update: offered on launch, required after ten days
+    var updOpen by remember { mutableStateOf(true) }
+    var updForced by remember { mutableStateOf(false) }
+    var updDaysLeft by remember { mutableStateOf(10L) }
+    LaunchedEffect(Store.selfRelease, route.value) {
+        // the harness can show the prompt on demand: --es upd demo --es upfdays N
+        if (route.value.upd) {
+            val base = Store.selfRelease
+            Store.selfRelease = Release("1.0.2", Cfg.VERSION_CODE + 1, base?.apkUrl ?: "", base?.notes ?: "")
+            updDaysLeft = if (route.value.updDays >= 0) route.value.updDays.toLong() else 8L
+            updForced = updDaysLeft <= 0L
+            updOpen = true
+            android.util.Log.i("MasStore", "update prompt (demo hook) forced=" + updForced)
+            return@LaunchedEffect
+        }
+        val r = Store.selfRelease ?: return@LaunchedEffect
+        if (r.versionCode <= BuildConfig.VERSION_CODE) return@LaunchedEffect
+        val p = Store.prefs(ctx)
+        val key = "upd_seen_" + r.versionCode
+        var seen = p.getLong(key, 0L)
+        if (seen == 0L) {
+            seen = System.currentTimeMillis()
+            p.edit().putLong(key, seen).apply()
+        }
+        val day = 24L * 60 * 60 * 1000
+        val passed = (System.currentTimeMillis() - seen) / day
+        updDaysLeft = (10L - passed).coerceAtLeast(0L)
+        updForced = updDaysLeft <= 0L
+        updOpen = true
+        android.util.Log.i("MasStore", "update offered code=" + r.versionCode + " forced=" + updForced)
     }
     val rtl = Neo.rtl
     CompositionLocalProvider(LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
@@ -88,6 +120,19 @@ fun NeoRoot(route: MutableState<Route>) {
                     }
                 }
             }
+            val rel = Store.selfRelease
+            if (rel != null && updOpen && rel.versionCode > BuildConfig.VERSION_CODE) {
+                UpdatePrompt(
+                    rel = rel,
+                    forced = updForced,
+                    daysLeft = updDaysLeft,
+                    onNow = {
+                        Downloads.start(ctx, Store.selfApp(rel))
+                        updOpen = false
+                    },
+                    onLater = { if (!updForced) updOpen = false }
+                )
+            }
         }
     }
     BackHandler(enabled = detail != null || auth != null || seeAll != null) {
@@ -95,6 +140,41 @@ fun NeoRoot(route: MutableState<Route>) {
             auth != null -> auth = null
             detail != null -> detail = null
             seeAll != null -> seeAll = null
+        }
+    }
+}
+
+/** The store's own update, on the design's surface: offered, then required after ten days. */
+@Composable
+fun UpdatePrompt(rel: Release, forced: Boolean, daysLeft: Long, onNow: () -> Unit, onLater: () -> Unit) {
+    Box(
+        Modifier.fillMaxSize().background(Color(0xB3000000)).clickable(enabled = false) {},
+        contentAlignment = Alignment.Center
+    ) {
+        NeoPanel(Modifier.fillMaxWidth().padding(horizontal = 26.dp), radius = 26f) {
+            Column(Modifier.padding(22.dp), horizontalAlignment = Alignment.End) {
+                NText(t("upd_title"), 19f, Neo.text, FontWeight.Bold)
+                Spacer(Modifier.height(6.dp))
+                NText(
+                    t("upd_have") + " " + ar(Cfg.VERSION) + "  ·  " + t("release") + " " + ar(rel.versionName),
+                    11.5f, Neo.dim
+                )
+                if (rel.notes.isNotBlank()) {
+                    Spacer(Modifier.height(10.dp))
+                    NText(rel.notes.take(120), 11.5f, Neo.text, align = TextAlign.End, maxLines = 3)
+                }
+                Spacer(Modifier.height(10.dp))
+                NText(
+                    if (forced) t("upd_forced") else t("upd_days") + " " + ar(daysLeft.toString()) + " " + t("day_word"),
+                    11f, if (forced) Color(0xFFE06A6A) else Neo.faint, FontWeight.Bold
+                )
+                Spacer(Modifier.height(16.dp))
+                NeoPrimary(Modifier.fillMaxWidth().height(50.dp), radius = 16f, onClick = onNow, label = t("upd_now"), size = 14f)
+                if (!forced) {
+                    Spacer(Modifier.height(10.dp))
+                    NeoQuiet(Modifier.fillMaxWidth().height(46.dp), radius = 14f, onClick = onLater, label = t("upd_later"), size = 13f, tint = Neo.dim)
+                }
+            }
         }
     }
 }
@@ -107,19 +187,19 @@ fun NeoBar(selected: Int, onSelect: (Int) -> Unit) {
         "dl" to t("tab_downloads"),
         "user" to t("tab_account")
     )
-    Box(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp)) {
-        NeoPanel(Modifier.fillMaxWidth().height(74.dp), radius = 30f, level = 0.8f) {
+    Box(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp)) {
+        NeoPanel(Modifier.fillMaxWidth().height(58.dp), radius = 24f, level = 0.8f) {
             Row(Modifier.fillMaxSize().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 items.forEachIndexed { i, (icon, label) ->
                     val on = i == selected
                     Box(Modifier.weight(1f).fillMaxHeight().clickable { onSelect(i) }, contentAlignment = Alignment.Center) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
-                                if (on) NeoPanel(Modifier.size(40.dp), radius = 13f, level = 0.45f) {}
-                                BzIcon(icon, 19f, if (on) Neo.accent else Neo.dim)
+                            Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) {
+                                if (on) NeoPanel(Modifier.size(32.dp), radius = 11f, level = 0.45f) {}
+                                BzIcon(icon, 16.5f, if (on) Neo.accent else Neo.dim)
                             }
-                            Spacer(Modifier.height(4.dp))
-                            NText(label, 10f, if (on) Neo.text else Neo.dim, if (on) FontWeight.Bold else FontWeight.Normal)
+                            Spacer(Modifier.height(2.dp))
+                            NText(label, 9f, if (on) Neo.text else Neo.dim, if (on) FontWeight.Bold else FontWeight.Normal)
                         }
                     }
                 }

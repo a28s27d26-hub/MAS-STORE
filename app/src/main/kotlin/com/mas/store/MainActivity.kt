@@ -12,7 +12,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.core.content.ContextCompat
 
 /** Where an external intent wants the app to open. Used by notifications and by the screenshot run. */
-data class Route(val open: String?, val app: String?, val adminToken: String?)
+data class Route(
+    val open: String?,
+    val app: String?,
+    val adminToken: String?,
+    val upd: Boolean = false,
+    val updDays: Int = -1
+)
 
 class MainActivity : ComponentActivity() {
     private val route = mutableStateOf(Route(null, null, null))
@@ -84,6 +90,9 @@ class MainActivity : ComponentActivity() {
         val open = i?.getStringExtra("open")
         val app = i?.getStringExtra("app")
         val token = if (BuildConfig.DEBUG) i?.getStringExtra("admin_token") else null
-        return Route(open, app, token)
+        // screenshot hook for the self-update prompt: --es upd demo --es upfdays N
+        val upd = i?.getStringExtra("upd") != null
+        val updDays = i?.getStringExtra("upfdays")?.toIntOrNull() ?: -1
+        return Route(open, app, token, upd, updDays)
     }
 }

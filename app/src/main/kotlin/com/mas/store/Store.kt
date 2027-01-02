@@ -12,6 +12,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.UUID
 
+/** One published release of the store itself. */
+data class Release(val versionName: String, val versionCode: Int, val apkUrl: String, val notes: String)
+
 object Store {
     var apps by mutableStateOf<List<App>>(emptyList())
     var installed by mutableStateOf<Map<String, Long>>(emptyMap())
@@ -20,6 +23,8 @@ object Store {
     var deviceId by mutableStateOf("")
     var lastSync by mutableStateOf(0L)
     var refreshing by mutableStateOf(false)
+    /** The store's own newest release, read from store_release; drives the self-update prompt. */
+    var selfRelease by mutableStateOf<Release?>(null)
 
     private var ctx: Context? = null
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -132,4 +137,31 @@ object Store {
         get() = apps.firstOrNull { it.featured } ?: apps.firstOrNull()
 
     fun byId(id: String): App? = apps.firstOrNull { it.id == id }
+
+    /** Reads the store's own newest release once per launch. */
+    fun checkSelfUpdate() {
+        scope.launch {
+            runCatching {
+                val rows = org.json.JSONArray(
+                    Net.get("/rest/v1/store_release?select=version_name,version_code,apk_url,notes&order=version_code.desc&limit=1")
+                )
+                if (rows.length() > 0) {
+                    val r = rows.getJSONObject(0)
+                    selfRelease = Release(
+                        r.optString("version_name"), r.optInt("version_code"),
+                        r.optString("apk_url"), r.optString("notes")
+                    )
+                }
+            }.onFailure { android.util.Log.i("MasStore", "self update check: " + it.message) }
+        }
+    }
+
+    /** The release dressed as an app, so the same download and installer handle the store itself. */
+    fun selfApp(r: Release): App = App(
+        id = "self-store", name = "MAS STORE", pkg = "com.mas.store", developer = "MAS",
+        category = "", description = r.notes, iconUrl = "", versionName = r.versionName,
+        versionCode = r.versionCode, apkUrl = r.apkUrl, apkSize = 0, minAndroid = "",
+        changelog = r.notes, rating = 0.0, downloads = 0, published = true, featured = false,
+        screenshots = emptyList(), createdAt = "", updatedAt = ""
+    )
 }
