@@ -27,6 +27,8 @@ object Store {
     var selfRelease by mutableStateOf<Release?>(null)
     /** Screenshot hook: the next catalogue load behaves like a dead connection, once. */
     var offlineOnce = false
+    /** Screenshot hook: the update prompt is shown on demand. */
+    var demoUpdate = false
 
     private var ctx: Context? = null
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -152,6 +154,7 @@ object Store {
 
     /** Reads the store's own newest release once per launch. */
     fun checkSelfUpdate() {
+        if (demoUpdate) return
         scope.launch {
             runCatching {
                 val rows = org.json.JSONArray(

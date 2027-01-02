@@ -26,6 +26,7 @@ import re,sys
 want=sys.argv[1]
 try: x=open('/tmp/ui.xml',encoding='utf-8',errors='ignore').read()
 except Exception: print(''); raise SystemExit
+best=None
 for m in re.finditer(r'<node[^>]*>',x):
     tag=m.group(0)
     t=re.search(r'text="([^"]*)"',tag); d=re.search(r'content-desc="([^"]*)"',tag)
@@ -33,8 +34,12 @@ for m in re.finditer(r'<node[^>]*>',x):
     if not b: continue
     val=(t.group(1) if t else '')+'|'+(d.group(1) if d else '')
     if want in val:
-        a,bb,c,dd=map(int,b.groups()); print((a+c)//2,(bb+dd)//2); raise SystemExit
-print('')
+        a,bb,c,dd=map(int,b.groups())
+        area=(c-a)*(dd-bb)
+        # the tightest node is the label itself, not a container that happens to include it
+        if best is None or area<best[0]: best=(area,(a+c)//2,(bb+dd)//2)
+if best: print(best[1],best[2])
+else: print('')
 PYX
 )
   echo "text '$1' at: $COORD"

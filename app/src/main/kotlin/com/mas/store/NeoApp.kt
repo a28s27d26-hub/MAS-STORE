@@ -79,6 +79,7 @@ fun NeoRoot(route: MutableState<Route>) {
     LaunchedEffect(Store.selfRelease, route.value) {
         // the harness can show the prompt on demand: --es upd demo --es upfdays N
         if (route.value.upd) {
+            Store.demoUpdate = true
             val base = Store.selfRelease
             Store.selfRelease = Release("1.0.2", Cfg.VERSION_CODE + 1, base?.apkUrl ?: "", base?.notes ?: "")
             updDaysLeft = if (route.value.updDays >= 0) route.value.updDays.toLong() else 8L
