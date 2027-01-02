@@ -88,6 +88,18 @@ shot 09-notifications
 adb shell am start -n com.mas.store/.MainActivity --es open account >/dev/null 2>&1
 sleep 5
 shot 10-account
+# the same row with notifications switched off
+adb shell am force-stop com.mas.store >/dev/null 2>&1 || true
+adb shell pm revoke com.mas.store android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
+sleep 2
+adb shell am start -n com.mas.store/.MainActivity --es open account >/dev/null 2>&1
+sleep 6
+shot 10b-account-notif-off
+adb shell am force-stop com.mas.store >/dev/null 2>&1 || true
+adb shell pm grant com.mas.store android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
+sleep 1
+adb shell am start -n com.mas.store/.MainActivity --es open home >/dev/null 2>&1
+sleep 4
 
 # the admin key may have been cleared after the last delivery; recreate it before logging in
 curl -sS -X POST "$SUPABASE_URL/rest/v1/rpc/admin_bootstrap" \
