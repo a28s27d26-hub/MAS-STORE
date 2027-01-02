@@ -144,6 +144,13 @@ fun AdminApp(route: androidx.compose.runtime.MutableState<Route>) {
     }
 }
 
+
+/** Turns a failed call into one short line we can read off a screenshot. */
+private fun reason(e: Throwable?): String {
+    val m = (e?.message ?: e?.javaClass?.simpleName ?: "خطأ غير معروف").replace("\n", " ")
+    return if (m.length > 110) m.take(110) + "…" else m
+}
+
 @Composable
 fun AdminLogin(onDone: (String) -> Unit) {
     var mode by remember { mutableStateOf("login") }        // login | create | forgot | recovery
@@ -184,7 +191,7 @@ fun AdminLogin(onDone: (String) -> Unit) {
                             scope.launch {
                                 val res = runCatching { Repo.adminLogin(key) }
                                 if (res.isSuccess && res.getOrNull() != null) onDone(res.getOrNull()!!)
-                                else if (res.isFailure) msg = "مفيش اتصال بالسيرفر — اتأكد من النت وجرب تاني"
+                                else if (res.isFailure) msg = "مفيش اتصال بالسيرفر — " + reason(res.exceptionOrNull())
                                 else msg = "المفتاح غير صحيح"
                                 busy = false
                             }
@@ -244,7 +251,7 @@ fun AdminLogin(onDone: (String) -> Unit) {
                                     } else if (res.isFailure) {
                                         // nothing about the check matters here: if the server cannot be
                                         // reached we say so and keep what he typed so he can retry
-                                        msg = "مفيش اتصال بالسيرفر — اتأكد من النت وجرب تاني"
+                                        msg = "مفيش اتصال بالسيرفر — " + reason(res.exceptionOrNull())
                                     } else {
                                         msg = "فيه مفتاح موجود بالفعل — استخدم «نسيت المفتاح؟»"
                                         hasKey = true
@@ -285,7 +292,7 @@ fun AdminLogin(onDone: (String) -> Unit) {
                             scope.launch {
                                 val res = runCatching { Repo.adminResetKey(recovery, newKey) }
                                 if (res.isSuccess && res.getOrNull() != null) onDone(res.getOrNull()!!)
-                                else if (res.isFailure) msg = "مفيش اتصال بالسيرفر — اتأكد من النت وجرب تاني"
+                                else if (res.isFailure) msg = "مفيش اتصال بالسيرفر — " + reason(res.exceptionOrNull())
                                 else msg = "كود الاسترجاع مش صح"
                                 busy = false
                             }
