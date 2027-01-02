@@ -174,13 +174,8 @@ cap_horror() {
   adb shell am force-stop com.mohamed.horrorhouse >/dev/null 2>&1 || true
 }
 
-echo "installing masareef for screenshots"
-curl -sSL -o /tmp/masareef.apk "$SUPABASE_URL/storage/v1/object/public/store/apk/almasareef-1.2.7.apk"
-adb install -r /tmp/masareef.apk
-cap_masareef
-
 # real update notification: install an older build of al-salah, let the store notice it
-curl -sSL -o /tmp/al-salah-old.apk "https://github.com/mas2026zoom-dotcom/-/releases/download/v3.2.4/al-salah-3.2.4.apk"
+curl -sSL --max-time 300 -o /tmp/al-salah-old.apk "https://github.com/mas2026zoom-dotcom/-/releases/download/v3.2.4/al-salah-3.2.4.apk"
 echo "old apk bytes: $(stat -c%s /tmp/al-salah-old.apk)"
 echo "install old: $(adb install -r /tmp/al-salah-old.apk 2>&1 | tail -2)"
 echo "installed code: $(adb shell dumpsys package com.mas.alsalah | grep -m1 versionCode)"
@@ -198,12 +193,19 @@ shot 13-update-notification
 adb shell cmd statusbar collapse >/dev/null 2>&1 || true
 sleep 2
 
-cap_alsalah
-
-echo "installing the horror game for screenshots"
-curl -sSL -o /tmp/horror.apk "https://github.com/mas2026zoom-dotcom/-/releases/download/horror-4.1.6/horror-house-4.1.6.apk"
-adb install -r /tmp/horror.apk
-cap_horror
+# --- catalogue app screenshots, bounded: a stuck device must not block the release ---
+caps() {
+  echo "installing masareef for screenshots"
+  curl -sSL --max-time 300 -o /tmp/masareef.apk "$SUPABASE_URL/storage/v1/object/public/store/apk/almasareef-1.2.7.apk"
+  adb install -r /tmp/masareef.apk
+  cap_masareef
+  cap_alsalah
+  echo "installing the horror game for screenshots"
+  curl -sSL --max-time 300 -o /tmp/horror.apk "https://github.com/mas2026zoom-dotcom/-/releases/download/horror-4.1.6/horror-house-4.1.6.apk"
+  adb install -r /tmp/horror.apk
+  cap_horror
+}
+timeout 600 bash -c "$(declare -f shot cap_alsalah cap_masareef cap_horror caps); caps" || echo "catalogue capture stopped early"
 
 # publish the app screenshots into the store bucket
 for f in shots/app-*.png; do

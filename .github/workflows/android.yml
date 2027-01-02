@@ -91,6 +91,7 @@ jobs:
           name: apks-debug
           path: dist/debug
       - name: Run emulator
+        timeout-minutes: 22
         uses: reactivecircus/android-emulator-runner@v2
         env:
           ADMIN_KEY: ${{ secrets.ADMIN_KEY }}
@@ -114,6 +115,7 @@ jobs:
   release:
     name: Publish release
     needs: [ build, shots ]
+    if: always() && needs.build.result == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -121,6 +123,7 @@ jobs:
           name: apks
           path: dist
       - uses: actions/download-artifact@v4
+        continue-on-error: true
         with:
           name: screenshots
           path: shots
