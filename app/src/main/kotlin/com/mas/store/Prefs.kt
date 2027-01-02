@@ -19,16 +19,13 @@ object Prefs {
         Store.prefs(c).edit().putFloat("font_scale", v).apply()
     }
 
-    var notifAsked: Boolean
-        get() = notifAskedState
-        private set
+    private var notifAskedState = false
+    val notifAsked: Boolean get() = notifAskedState
 
     fun markNotifAsked(c: Context) {
         notifAskedState = true
         Store.prefs(c).edit().putBoolean("notif_asked", true).apply()
     }
-
-    private var notifAskedState = false
 
     fun loadNotifAsked(c: Context) {
         notifAskedState = Store.prefs(c).getBoolean("notif_asked", false)
