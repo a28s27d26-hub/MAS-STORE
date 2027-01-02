@@ -37,8 +37,8 @@ object Neo {
     var lang by mutableStateOf("ar")           // "ar" | "en"
     var followSystem by mutableStateOf(false)
 
-    private val darkBg = Color(0xFF262A31)
-    private val lightBg = Color(0xFFE8ECF3)
+    private val darkBg = Color(0xFF2B2F36)
+    private val lightBg = Color(0xFFE9EDF4)
 
     val bg: Color get() = if (dark) darkBg else lightBg
     val text: Color get() = if (dark) Color(0xFFEAEDF3) else Color(0xFF1F242D)
@@ -48,11 +48,11 @@ object Neo {
     val accentDeep: Color get() = if (dark) Color(0xFF4C6BE7) else Color(0xFF2F4BC7)
     val onAccent: Color get() = Color(0xFFFFFFFF)
     /** a raised surface: the same family as the background, one step lighter */
-    val raised: Color get() = if (dark) Color(0xFF2F343D) else Color(0xFFF3F6FB)
+    val raised: Color get() = if (dark) Color(0xFF343943) else Color(0xFFF4F7FC)
     /** a well: pressed into the background, one step darker */
-    val sunken: Color get() = if (dark) Color(0xFF21242A) else Color(0xFFDDE2EB)
-    val light: Color get() = if (dark) Color(0xFF454C59) else Color(0xFFFFFFFF)
-    val shade: Color get() = if (dark) Color(0xFF101317) else Color(0xFFB4BECD)
+    val sunken: Color get() = if (dark) Color(0xFF23262C) else Color(0xFFDCE1EA)
+    val light: Color get() = if (dark) Color(0xFF4E5666) else Color(0xFFFFFFFF)
+    val shade: Color get() = if (dark) Color(0xFF0C0E12) else Color(0xFFAEB8C9)
 
     fun load(c: Context) {
         val p = Store.prefs(c)
@@ -125,7 +125,7 @@ fun NeoPanel(
     Box(
         modifier
             .shadow(
-                elevation = (26f * level).dp,
+                elevation = (30f * level).dp,
                 shape = shape,
                 ambientColor = Neo.shade,
                 spotColor = Neo.shade,

@@ -144,9 +144,9 @@ fun HomeScreen(
 private fun HeaderRow(onBell: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(horizontalAlignment = Alignment.End) {
-            NText(t("store"), 21.5f, Neo.text, FontWeight.Bold, spacing = -0.4f)
+            NText(t("store"), 20f, Neo.text, FontWeight.SemiBold, spacing = -0.3f)
             Spacer(Modifier.height(3.dp))
-            NText(ar(Store.apps.size) + " " + t("apps_today"), 10f, Neo.dim)
+            NText(ar(Store.apps.size) + " " + t("apps_today"), 9.5f, Neo.dim)
         }
         Spacer(Modifier.weight(1f))
         NeoPanel(Modifier.size(42.dp), radius = 21f, level = 0.7f) {
@@ -195,7 +195,7 @@ private fun CategorySegment(selected: Int, onSelect: (Int) -> Unit) {
                         Modifier.fillMaxSize().clickable { onSelect(i) },
                         contentAlignment = Alignment.Center
                     ) {
-                        NText(label, 12f, if (on) Neo.text else Neo.dim, if (on) FontWeight.Bold else FontWeight.Normal)
+                        NText(label, 11.5f, if (on) Neo.text else Neo.dim, if (on) FontWeight.SemiBold else FontWeight.Normal)
                     }
                 }
             }
@@ -206,10 +206,10 @@ private fun CategorySegment(selected: Int, onSelect: (Int) -> Unit) {
 @Composable
 private fun SectionRow(title: String, action: String, onSeeAll: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        NText(title, 13.5f, Neo.text, FontWeight.Bold)
+        NText(title, 12.5f, Neo.text, FontWeight.SemiBold)
         Spacer(Modifier.weight(1f))
         Box(Modifier.clickable { onSeeAll() }) {
-            NText(action, 10.5f, Neo.dim)
+            NText(action, 9.5f, Neo.dim)
         }
     }
 }
@@ -224,14 +224,14 @@ private fun HeroCard(app: App, onOpen: (String) -> Unit) {
             AppIconTile(app, 74f, 20f)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
-                NText(t("featured"), 9.5f, Neo.accent, FontWeight.Bold, spacing = 0.4f)
+                NText(t("featured"), 9f, Neo.accent, FontWeight.SemiBold, spacing = 0.3f)
                 Spacer(Modifier.height(6.dp))
-                NText(app.name, 20f, Neo.text, FontWeight.Bold)
+                NText(app.name, 18.5f, Neo.text, FontWeight.SemiBold)
                 Spacer(Modifier.height(6.dp))
-                NText(app.description, 10.5f, Neo.dim, align = TextAlign.End, maxLines = 2)
+                NText(app.description, 9.5f, Neo.dim, align = TextAlign.Center, maxLines = 2)
                 Spacer(Modifier.height(10.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    NText(sizeLabel(app.apkSize), 10.5f, Neo.text, FontWeight.Bold, maxLines = 1)
+                    NText(sizeLabel(app.apkSize), 9.5f, Neo.text, FontWeight.SemiBold, maxLines = 1)
                     NText("  ·  " + countLabel(app.downloads) + " " + t("downloads_word") +
                         "  ·  " + ratingLabel(app.rating) + " ★", 9f, Neo.dim, maxLines = 1)
                 }
@@ -250,12 +250,12 @@ private fun AppRow(app: App, onOpen: (String) -> Unit, primary: Boolean = true, 
             AppIconTile(app, 46f, 15f)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
-                NText(app.name, 14f, Neo.text, FontWeight.Bold)
+                NText(app.name, 13f, Neo.text, FontWeight.SemiBold)
                 Spacer(Modifier.height(4.dp))
-                NText(note ?: app.description.take(28), 9.5f, Neo.dim, maxLines = 1)
+                NText(note ?: app.description.take(28), 9f, Neo.dim, maxLines = 1)
                 Spacer(Modifier.height(5.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    NText(sizeLabel(app.apkSize), 10.5f, Neo.text, FontWeight.Bold, maxLines = 1)
+                    NText(sizeLabel(app.apkSize), 9.5f, Neo.text, FontWeight.SemiBold, maxLines = 1)
                     NText("  ·  " + countLabel(app.downloads) + " " + t("downloads_word"), 9f, Neo.faint, maxLines = 1)
                 }
             }
