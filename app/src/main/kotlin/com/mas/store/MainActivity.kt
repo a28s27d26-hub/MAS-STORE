@@ -34,9 +34,7 @@ class MainActivity : ComponentActivity() {
         if (BuildConfig.DEBUG && intent?.getStringExtra("test_notify") != null) {
             Notify.test(this)
         }
-        // screenshot hooks: --es theme light|dark  --es lang en|ar
-        intent?.getStringExtra("theme")?.let { if (it == "light") Neo.setDark(this, false) else if (it == "dark") Neo.setDark(this, true) }
-        intent?.getStringExtra("lang")?.let { Neo.setLang(this, it) }
+        applyHooks(intent)
         route.value = parse(intent)
         setContent {
             BzTheme {
@@ -72,7 +70,14 @@ class MainActivity : ComponentActivity() {
         if (BuildConfig.DEBUG && intent?.getStringExtra("test_notify") != null) {
             Notify.test(this)
         }
+        applyHooks(intent)
         route.value = parse(intent)
+    }
+
+    /** Screenshot hooks: --es theme light|dark, --es lang en|ar. Applied on a cold start and on a new intent. */
+    private fun applyHooks(i: Intent?) {
+        i?.getStringExtra("theme")?.let { if (it == "light") Neo.setDark(this, false) else if (it == "dark") Neo.setDark(this, true) }
+        i?.getStringExtra("lang")?.let { Neo.setLang(this, it) }
     }
 
     private fun parse(i: Intent?): Route {

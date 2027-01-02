@@ -518,11 +518,12 @@ fun DetailScreen(appId: String, onBack: () -> Unit) {
             Spacer(Modifier.height(20.dp))
             NText(t("screens"), 13f, Neo.dim, FontWeight.Bold)
             Spacer(Modifier.height(10.dp))
-            androidx.compose.foundation.lazy.LazyRow {
+            androidx.compose.foundation.lazy.LazyRow(Modifier.height(150.dp)) {
                 items(app.screenshots.size) { i ->
-                    NeoPanel(Modifier.padding(end = 10.dp).width(150.dp).height(300.dp), radius = 18f, level = 0.6f) {
+                    NeoPanel(Modifier.padding(end = 10.dp).width(250.dp).height(140.dp), radius = 18f, level = 0.6f) {
                         coil.compose.AsyncImage(
                             model = app.screenshots[i], contentDescription = null,
+                            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
                             modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(18.dp))
                         )
                     }

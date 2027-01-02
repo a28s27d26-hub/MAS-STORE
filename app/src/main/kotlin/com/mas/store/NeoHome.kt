@@ -23,6 +23,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.layout.ContentScale
 import coil.compose.AsyncImage
 
 // ---------------------------------------------------------------- helpers
@@ -264,6 +265,7 @@ fun AppIconTile(app: App, size: Float, radius: Float) {
             AsyncImage(
                 model = app.iconUrl,
                 contentDescription = app.name,
+                contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(radius.dp))
             )
         } else {

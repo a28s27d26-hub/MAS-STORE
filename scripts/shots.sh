@@ -156,22 +156,34 @@ shot 06-account-signed-in
 echo "profile: $(adb shell "run-as com.mas.store cat /data/data/com.mas.store/shared_prefs/mas_store.xml 2>/dev/null | grep acc_profile" | head -2)"
 echo "account log:"; adb shell logcat -d -s MASACC:I MASACC:E | tail -8 || true
 
-# light theme
-adb shell am start -n com.mas.store/.MainActivity --es open home --es theme light >/dev/null 2>&1
-sleep 6
-shot 07-home-light
+# light theme, by tapping the real switch in «حسابي»
 adb shell am start -n com.mas.store/.MainActivity --es open account >/dev/null 2>&1
-sleep 5
-shot 08-account-light
+sleep 4
+tap_text "فاتح" || tap_text "Light" || echo "light switch not found"
+sleep 3
+shot 07-account-light
+adb shell am start -n com.mas.store/.MainActivity --es open home >/dev/null 2>&1
+sleep 4
+shot 08-home-light
 
-# English
-adb shell am start -n com.mas.store/.MainActivity --es open home --es theme light --es lang en >/dev/null 2>&1
-sleep 6
-shot 09-home-light-en
-adb shell am start -n com.mas.store/.MainActivity --es open home --es theme dark --es lang en >/dev/null 2>&1
-sleep 6
-shot 10-home-dark-en
+# English, by tapping the real switch
+adb shell am start -n com.mas.store/.MainActivity --es open account >/dev/null 2>&1
+sleep 4
+tap_text "إنجليزي" || tap_text "English" || echo "language switch not found"
+sleep 3
+shot 09-account-light-en
+adb shell am start -n com.mas.store/.MainActivity --es open home >/dev/null 2>&1
+sleep 4
+shot 10-home-light-en
 
+# back to Arabic and dark through the same switches
+adb shell am start -n com.mas.store/.MainActivity --es open account >/dev/null 2>&1
+sleep 4
+tap_text "عربي" || tap_text "Arabic" || echo "arabic switch not found"
+sleep 2
+tap_text "داكن" || tap_text "Dark" || echo "dark switch not found"
+sleep 3
+shot 10b-account-dark-ar
 # back to Arabic dark for the detail screen
 adb shell am start -n com.mas.store/.MainActivity --es open home --es theme dark --es lang ar >/dev/null 2>&1
 sleep 6
