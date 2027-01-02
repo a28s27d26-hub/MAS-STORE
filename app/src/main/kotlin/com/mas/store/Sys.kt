@@ -129,7 +129,7 @@ object Downloads {
     fun install(ctx: Context, id: String, name: String, file: File): Boolean {
         if (!canInstall(ctx)) {
             ready[id] = name to file
-            map[id] = Dl(1f, "need_permission", "اسمح للمتجر بتثبيت التطبيقات")
+            map[id] = Dl(1f, "ready")
             Notify.installBlocked(ctx, name, id)
             return false
         }
@@ -147,6 +147,7 @@ object Downloads {
         map[id] = Dl(1f, "installing")
         Store.byId(id)?.pkg?.let { Live.awaitingInstall = it }
         val started = runCatching { ctx.startActivity(i) }.isSuccess
+        if (started) { ready.remove(id); map[id] = Dl(1f, "done") }
         // if the store is not in front, the system blocks that launch: the full-screen notification
         // brings the installer up over whatever app he is in
         if (!started || !Live.foreground) Notify.installReady(ctx, name, i, id)
