@@ -133,7 +133,7 @@ jobs:
         run: |
           set -euo pipefail
           TAG="v1.0.0"
-          SHOTS=$(find shots -name '*.png' | sort | tr '\n' ' ')
+          SHOTS=$(find shots -name '*.png' -size +0 | sort | tr '\n' ' ')
           gh release delete "$TAG" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag >/dev/null 2>&1 || true
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" \
             --title "MAS STORE 1.0.0 — برونز" \

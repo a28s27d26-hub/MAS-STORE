@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -uo pipefail
 mkdir -p shots
+adb() { timeout 120 command adb "$@"; }
+device_alive() { adb devices 2>/dev/null | grep -q "emulator-5554"; }
 shot() { adb exec-out screencap -p > "shots/$1.png" 2>/dev/null || true; }
 
 adb wait-for-device
@@ -174,25 +176,6 @@ cap_horror() {
   adb shell am force-stop com.mohamed.horrorhouse >/dev/null 2>&1 || true
 }
 
-# real update notification: install an older build of al-salah, let the store notice it
-curl -sSL --max-time 300 -o /tmp/al-salah-old.apk "https://github.com/mas2026zoom-dotcom/-/releases/download/v3.2.4/al-salah-3.2.4.apk"
-echo "old apk bytes: $(stat -c%s /tmp/al-salah-old.apk)"
-echo "install old: $(adb install -r /tmp/al-salah-old.apk 2>&1 | tail -2)"
-echo "installed code: $(adb shell dumpsys package com.mas.alsalah | grep -m1 versionCode)"
-adb shell am start -n com.mas.store/.MainActivity --es open home >/dev/null 2>&1
-sleep 18
-echo "=== notification state ==="
-adb shell "dumpsys notification --noredact | grep -i -A 8 'mas\.store'" | head -40
-echo "=== logcat MasNotify ==="
-adb logcat -d -s MasNotify | tail -20
-echo "=== posted list ==="
-adb shell cmd notification list 2>&1 | head -20
-adb shell cmd statusbar expand-notifications >/dev/null 2>&1 || true
-sleep 6
-shot 13-update-notification
-adb shell cmd statusbar collapse >/dev/null 2>&1 || true
-sleep 2
-
 # --- catalogue app screenshots, bounded: a stuck device must not block the release ---
 caps() {
   echo "installing masareef for screenshots"
@@ -205,7 +188,30 @@ caps() {
   adb install -r /tmp/horror.apk
   cap_horror
 }
-timeout 600 bash -c "$(declare -f shot cap_alsalah cap_masareef cap_horror caps); caps" || echo "catalogue capture stopped early"
+timeout 600 bash -c "$(declare -f adb device_alive shot cap_alsalah cap_masareef cap_horror caps); caps" || echo "catalogue capture stopped early"
+
+# real update notification: install an older build of al-salah, let the store notice it
+if device_alive; then
+  curl -sSL --max-time 300 -o /tmp/al-salah-old.apk "https://github.com/mas2026zoom-dotcom/-/releases/download/v3.2.4/al-salah-3.2.4.apk"
+  echo "old apk bytes: $(stat -c%s /tmp/al-salah-old.apk)"
+  echo "install old: $(adb install -r /tmp/al-salah-old.apk 2>&1 | tail -2)"
+  echo "installed code: $(adb shell dumpsys package com.mas.alsalah | grep -m1 versionCode)"
+  adb shell am start -n com.mas.store/.MainActivity --es open home >/dev/null 2>&1
+  sleep 18
+  echo "=== notification state ==="
+  adb shell "dumpsys notification --noredact | grep -i -A 8 'mas\.store'" | head -40
+  echo "=== logcat MasNotify ==="
+  adb logcat -d -s MasNotify | tail -20
+  echo "=== posted list ==="
+  adb shell cmd notification list 2>&1 | head -20
+  adb shell cmd statusbar expand-notifications >/dev/null 2>&1 || true
+  sleep 6
+  shot 13-update-notification
+  adb shell cmd statusbar collapse >/dev/null 2>&1 || true
+  sleep 2
+else
+  echo "no device, skipping the update notification check"
+fi
 
 # publish the app screenshots into the store bucket
 for f in shots/app-*.png; do

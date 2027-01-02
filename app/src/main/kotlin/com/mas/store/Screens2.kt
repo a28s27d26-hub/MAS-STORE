@@ -84,8 +84,13 @@ fun AppDetailScreen(
     val installedCode = Store.installedCode(app.pkg)
     val dl = Downloads.map[app.id]
     val shots = app.screenshots
-    var viewer by remember { mutableStateOf(if (openViewer) shots.firstOrNull() else null) }
-    LaunchedEffect(openViewer) { if (openViewer) onViewerShown() }
+    var viewer by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(openViewer) {
+        if (openViewer) {
+            viewer = shots.firstOrNull()
+            onViewerShown()
+        }
+    }
     Column(
         Modifier
             .fillMaxSize()
