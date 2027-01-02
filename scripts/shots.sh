@@ -48,6 +48,13 @@ PYX
   echo "text '$1' at: $COORD"
   [ -n "$COORD" ] || return 1
   adb shell input tap $COORD
+  sleep 1
+  # the same control, twice more across its height: a label node can sit taller than its pill
+  X=$(echo "$COORD" | cut -d' ' -f1)
+  Y=$(echo "$COORD" | cut -d' ' -f2)
+  adb shell input tap "$X" "$((Y - 25))" >/dev/null 2>&1
+  sleep 1
+  adb shell input tap "$X" "$((Y + 25))" >/dev/null 2>&1
 }
 tap_edit() {
   dump_ui
