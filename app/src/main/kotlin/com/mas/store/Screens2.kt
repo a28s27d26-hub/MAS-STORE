@@ -613,9 +613,6 @@ fun AccountScreen(onUpdates: () -> Unit) {
         SectionTitle("إعدادات")
         AccountRow("تحديثات التطبيقات", ar(Store.updates.size) + " متاح", onUpdates)
         AccountRow("تحديث المتجر", if (Store.loading) "…" else "الآن", { Store.refresh() })
-        val notifLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
-            androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
-        ) { }
         var notifOn by remember { mutableStateOf(Notifications.areOn(ctx)) }
         val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current
         DisposableEffect(lifecycle) {
@@ -629,15 +626,12 @@ fun AccountScreen(onUpdates: () -> Unit) {
             "التنبيهات",
             if (notifOn) "مفعّلة" else "مقفلة · اضغط للتفعيل",
             {
-                if (!Notifications.permissionGranted(ctx) && android.os.Build.VERSION.SDK_INT >= 33) {
-                    notifLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-                } else {
-                    runCatching {
-                        val i = android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                        i.putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, ctx.packageName)
-                        i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-                        ctx.startActivity(i)
-                    }
+                // always lands on this app's own notification settings, where he can switch them on
+                runCatching {
+                    val i = android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    i.putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, ctx.packageName)
+                    i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                    ctx.startActivity(i)
                 }
             }
         )

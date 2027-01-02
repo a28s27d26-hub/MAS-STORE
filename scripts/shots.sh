@@ -95,6 +95,10 @@ sleep 2
 adb shell am start -n com.mas.store/.MainActivity --es open account >/dev/null 2>&1
 sleep 6
 shot 10b-account-notif-off
+# answer the permission dialog with «Don't allow», then show the row in its off state
+adb shell input tap 540 1434 >/dev/null 2>&1
+sleep 3
+shot 10c-account-notif-denied
 adb shell am force-stop com.mas.store >/dev/null 2>&1 || true
 adb shell pm grant com.mas.store android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
 sleep 1
