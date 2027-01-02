@@ -90,16 +90,47 @@ sleep 5
 shot 04-account-signed-out
 
 # sign up for real, the way a user would
+kb_shown() { adb shell dumpsys input_method 2>/dev/null | grep -q 'mInputShown=true'; }
+hide_kb() {
+  for _ in 1 2 3; do
+    kb_shown || return 0
+    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+    sleep 1
+  done
+}
+# type into field N with the keyboard closed first, so the tap coordinates are the settled ones
+type_field() {
+  hide_kb
+  tap_edit "$1" || return 1
+  sleep 1
+  adb shell input text "$2" >/dev/null 2>&1
+  sleep 1
+  hide_kb
+}
+field_text() {
+  dump_ui
+  python3 - "$1" <<'PYX'
+import re,sys
+n=int(sys.argv[1])
+try: x=open('/tmp/ui.xml',encoding='utf-8',errors='ignore').read()
+except Exception: print(''); raise SystemExit
+m=re.findall(r'class="android\.widget\.EditText"[^>]*text="([^"]*)"',x)
+if len(m)<=n:
+    m=re.findall(r'text="([^"]*)"[^>]*class="android\.widget\.EditText"',x)
+print(m[n] if len(m)>n else '<missing>')
+PYX
+}
 fill_signup() {
   adb shell am start -n com.mas.store/.MainActivity --es open signup >/dev/null 2>&1
   sleep 6
-  tap_edit 0; sleep 1; adb shell input text "Mohamed" >/dev/null 2>&1
-  tap_edit 1; sleep 1; adb shell input text "Salama" >/dev/null 2>&1
-  tap_edit 2; sleep 1; adb shell input text "22" >/dev/null 2>&1
-  tap_edit 3; sleep 1; adb shell input text "mohamed.ci@masstore.app" >/dev/null 2>&1
-  tap_edit 4; sleep 1; adb shell input text "MasStore#2027" >/dev/null 2>&1
-  tap_edit 5; sleep 1; adb shell input text "MasStore#2027" >/dev/null 2>&1
+  type_field 0 "Mohamed"
+  type_field 1 "Salama"
+  type_field 2 "22"
+  type_field 3 "mohamed.ci@masstore.app"
+  type_field 4 "MasStore#2027"
+  type_field 5 "MasStore#2027"
   sleep 1
+  echo "fields: 0='$(field_text 0)' 1='$(field_text 1)' 2='$(field_text 2)' 3='$(field_text 3)' 4len=$(field_text 4 | wc -m) 5len=$(field_text 5 | wc -m)"
 }
 has_create_button() {
   dump_ui
@@ -107,25 +138,23 @@ has_create_button() {
 }
 fill_signup
 shot 05-signup-filled
-# close the keyboard so the button under it can be tapped
-adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
 if ! has_create_button; then
-  echo "signup screen lost after back - reopening"
+  echo "signup screen lost - reopening"
   fill_signup
-  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
 fi
 shot 05b-signup-ready
 tap_text "إنشاء الحساب" || tap_text "Create account" || true
+sleep 5
 if [ -z "$(adb shell "run-as com.mas.store cat /data/data/com.mas.store/shared_prefs/mas_store.xml 2>/dev/null | grep acc_profile")" ]; then
   echo "no profile yet - scrolling and tapping again"
-  adb shell input swipe 540 1800 540 1000 300 >/dev/null 2>&1; sleep 2
-  tap_text "إنشاء الحساب" || tap_text "Create account" || adb shell input tap 540 2200
+  adb shell input swipe 540 1800 540 1200 300 >/dev/null 2>&1; sleep 2
+  tap_text "إنشاء الحساب" || tap_text "Create account" || adb shell input tap 540 2100
+  sleep 8
 fi
-sleep 12
+sleep 4
 shot 06-account-signed-in
 echo "profile: $(adb shell "run-as com.mas.store cat /data/data/com.mas.store/shared_prefs/mas_store.xml 2>/dev/null | grep acc_profile" | head -2)"
-echo "account log: $(adb shell logcat -d -s MASACC:I MASACC:E | tail -6)"
-adb shell logcat -d -s MASACC:I MASACC:E | tail -6 || true
+echo "account log:"; adb shell logcat -d -s MASACC:I MASACC:E | tail -8 || true
 
 # light theme
 adb shell am start -n com.mas.store/.MainActivity --es open home --es theme light >/dev/null 2>&1
