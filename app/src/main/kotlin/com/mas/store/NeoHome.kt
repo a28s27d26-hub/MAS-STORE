@@ -96,7 +96,7 @@ fun HomeScreen(
     Column(Modifier.fillMaxSize()) {
         LazyColumn(
             Modifier.weight(1f).fillMaxWidth(),
-            contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 10.dp, bottom = 18.dp)
+            contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 10.dp, bottom = 18.dp)
         ) {
             item { HeaderRow(onBell) }
             item { Spacer(Modifier.height(14.dp)) }
@@ -217,7 +217,7 @@ private fun SectionRow(title: String, action: String, onSeeAll: () -> Unit) {
 
 @Composable
 private fun HeroCard(app: App, onOpen: (String) -> Unit) {
-    NeoPanel(Modifier.fillMaxWidth(), radius = 24f) {
+    NeoPanel(Modifier.fillMaxWidth(), radius = 20f) {
         Row(
             Modifier.fillMaxWidth().clickable { onOpen(app.id) }.padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -245,7 +245,7 @@ private fun HeroCard(app: App, onOpen: (String) -> Unit) {
 
 @Composable
 private fun AppRow(app: App, onOpen: (String) -> Unit, primary: Boolean = true, note: String? = null) {
-    NeoPanel(Modifier.fillMaxWidth(), radius = 22f, level = 0.75f) {
+    NeoPanel(Modifier.fillMaxWidth(), radius = 20f, level = 0.75f) {
         Row(
             Modifier.fillMaxWidth().clickable { onOpen(app.id) }.padding(horizontal = 11.dp, vertical = 9.dp),
             verticalAlignment = Alignment.CenterVertically
