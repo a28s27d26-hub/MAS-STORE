@@ -615,6 +615,8 @@ fun DetailScreen(appId: String, onBack: () -> Unit) {
         Row(Modifier.fillMaxWidth()) {
             InfoCell(t("version"), app.versionName, Modifier.weight(1f))
             Spacer(Modifier.width(12.dp))
+            InfoCell(t("field_size"), sizeLabel(app.apkSize), Modifier.weight(1f))
+            Spacer(Modifier.width(12.dp))
             InfoCell(t("requirement"), app.minAndroid, Modifier.weight(1f))
         }
         Spacer(Modifier.height(24.dp))
