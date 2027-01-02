@@ -335,6 +335,11 @@ fun AdminLogin(onDone: (String) -> Unit) {
     }
 }
 
+private fun todayAr(): String {
+    val f = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+    return monthAr(f.format(Date()))
+}
+
 private fun recoveryCode(): String {
     val chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
     fun part(): String = (1..4).map { chars[(Math.random() * chars.length).toInt()] }.joinToString("")
