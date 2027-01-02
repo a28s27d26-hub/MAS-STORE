@@ -40,6 +40,7 @@ echo "state after tap: $(adb shell "dumpsys notification --noredact | grep -c ma
 
 # 2. grant it once, come back, and it must carry on by itself
 adb shell appops set com.mas.store REQUEST_INSTALL_PACKAGES allow >/dev/null 2>&1 || true
+echo "appops now: $(adb shell appops get com.mas.store REQUEST_INSTALL_PACKAGES)"
 adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 2
 adb shell am start -n com.mas.store/.MainActivity --es open detail --es app "$APP_ID" >/dev/null 2>&1
 sleep 3

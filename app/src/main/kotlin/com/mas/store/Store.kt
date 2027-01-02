@@ -83,6 +83,7 @@ object Store {
                     error = null
                     lastSync = System.currentTimeMillis()
                 }
+                c?.let { runCatching { Downloads.resumeAfterPermission(it) } }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
                     loading = false

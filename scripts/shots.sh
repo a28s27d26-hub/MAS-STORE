@@ -5,6 +5,30 @@ ADB_BIN=$(command -v adb || echo adb)
 adb() { timeout 150 "$ADB_BIN" "$@"; }
 device_alive() { adb devices > /tmp/devs.txt 2>/dev/null; grep -q "emulator-5554" /tmp/devs.txt; }
 shot() { adb exec-out screencap -p > "shots/$1.png" 2>/dev/null || true; }
+# tap a text field by asking the device where it is; falls back to the caller's coordinates
+tap_edit() {
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+  adb shell cat /sdcard/ui.xml > /tmp/ui.xml 2>/dev/null || true
+  COORD=$(python3 - "$1" <<'PYX'
+import re,sys
+try:
+    x=open('/tmp/ui.xml',encoding='utf-8',errors='ignore').read()
+except Exception:
+    print(''); raise SystemExit
+n=int(sys.argv[1])
+m=re.findall(r'class="android\.widget\.EditText"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',x)
+if len(m)<=n:
+    m=re.findall(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"[^>]*class="android\.widget\.EditText"',x)
+if len(m)>n:
+    a,b,c,d=map(int,m[n]); print((a+c)//2,(b+d)//2)
+else:
+    print('')
+PYX
+)
+  echo "edit $1 at: $COORD"
+  [ -n "$COORD" ] || return 1
+  adb shell input tap $COORD
+}
 
 adb wait-for-device
 for i in $(seq 1 120); do
@@ -47,6 +71,28 @@ echo "app id: $APP_ID"
 adb shell am start -n com.mas.store/.MainActivity --es open home >/dev/null 2>&1
 sleep 12
 shot 01-store-home
+
+# --- first launch: the permissions are asked once, in order; and the preparing state ---
+adb shell pm clear com.mas.store >/dev/null 2>&1 || true
+adb shell pm grant com.mas.store android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
+adb shell appops set com.mas.store REQUEST_INSTALL_PACKAGES deny >/dev/null 2>&1 || true
+adb shell am start -n com.mas.store/.MainActivity >/dev/null 2>&1
+sleep 9
+shot 17a-first-launch-install-permission
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 3
+shot 17b-after-permission-back
+adb shell pm clear com.mas.store >/dev/null 2>&1 || true
+adb shell am start -n com.mas.store/.MainActivity >/dev/null 2>&1
+sleep 7
+shot 17c-first-launch-notification-ask
+adb shell appops set com.mas.store REQUEST_INSTALL_PACKAGES allow >/dev/null 2>&1 || true
+adb shell pm grant com.mas.store android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
+adb shell am start -n com.mas.store/.MainActivity --es open preparing >/dev/null 2>&1
+sleep 5
+shot 00-preparing
+adb shell am start -n com.mas.store/.MainActivity --es open home >/dev/null 2>&1
+sleep 8
+
 adb shell am start -n com.mas.store/.MainActivity --es open detail --es app "$APP_ID" >/dev/null 2>&1
 sleep 6
 shot 03-app-detail
@@ -110,23 +156,29 @@ adb shell input tap 540 1434 >/dev/null 2>&1 || true
 sleep 3
 shot 14-admin-login
 # type into the key field the way he does: tap it, then real keystrokes
-adb shell input tap 540 660 >/dev/null 2>&1
+tap_edit 0 || adb shell input tap 540 660 >/dev/null 2>&1
 sleep 2
 adb shell input text "mas2027" >/dev/null 2>&1
 sleep 2
 echo "keyboard after typing in the key field: $(adb shell dumpsys input_method | grep -m1 -o 'mInputShown=[a-z]*')"
 shot 14b-admin-login-typed
-adb shell input tap 125 660 >/dev/null 2>&1
+adb shell input tap 202 674 >/dev/null 2>&1
 sleep 2
 shot 14c-admin-login-eye
-# and the new-key screen has to take typing too
-adb shell input tap 540 880 >/dev/null 2>&1
-sleep 3
-adb shell input tap 540 700 >/dev/null 2>&1
+# and the new-key screen has to take typing too: «نسيت المفتاح؟»
+adb shell input tap 540 953 >/dev/null 2>&1
+sleep 4
+shot 14d-admin-forgot
+tap_edit 0 || adb shell input tap 540 660 >/dev/null 2>&1
 sleep 2
-adb shell input text "NEWKEY123" >/dev/null 2>&1
+adb shell input text "RECOV123456" >/dev/null 2>&1
 sleep 2
-shot 14d-admin-newkey-typed
+shot 14e-admin-forgot-recovery-typed
+tap_edit 1 || adb shell input tap 540 830 >/dev/null 2>&1
+sleep 2
+adb shell input text "NEWKEY2027" >/dev/null 2>&1
+sleep 2
+shot 14f-admin-forgot-newkey-typed
 
 # the admin key may have been cleared after the last delivery; recreate it before logging in
 curl -sS -X POST "$SUPABASE_URL/rest/v1/rpc/admin_bootstrap" \

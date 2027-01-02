@@ -43,12 +43,22 @@ object Downloads {
     private val want = java.util.LinkedHashMap<String, App>()
     private val ready = java.util.LinkedHashMap<String, Pair<String, File>>()
 
+    private const val PENDING_APP = "pending_install_app"
+
     fun canInstall(ctx: Context): Boolean =
         Build.VERSION.SDK_INT < 26 || ctx.packageManager.canRequestPackageInstalls()
 
     /** The store came back to the front: if the permission is granted now, carry on without asking again. */
     fun resumeAfterPermission(ctx: Context) {
         if (!canInstall(ctx)) return
+        val pendingId = Store.prefs(ctx).getString(PENDING_APP, null)
+        if (!pendingId.isNullOrBlank()) {
+            val a = Store.byId(pendingId)
+            if (a != null) {
+                Store.prefs(ctx).edit().remove(PENDING_APP).apply()
+                start(ctx, a)
+            }
+        }
         val w = want.values.toList(); want.clear()
         w.forEach { start(ctx, it) }
         val f = ready.entries.toList(); ready.clear()
@@ -62,12 +72,15 @@ object Downloads {
             return
         }
         if (!canInstall(ctx)) {
-            // asked once, up front: after it is granted the download and the install run themselves
+            // asked once, up front: after it is granted the download and the install run themselves,
+            // and the pending app is remembered on disk so it survives the app being restarted
             map[app.id] = Dl(0f, "need_permission", "اسمح للمتجر بتثبيت التطبيقات")
             want[app.id] = app
+            Store.prefs(ctx).edit().putString(PENDING_APP, app.id).apply()
             Notify.installBlocked(ctx, app.name, app.id)
             return
         }
+        Store.prefs(ctx).edit().remove(PENDING_APP).apply()
         cancelFlags.remove(app.id)
         map[app.id] = Dl(0f, "waiting")
         val i = Intent(ctx, DownloadService::class.java).apply {
