@@ -19,6 +19,21 @@ object Prefs {
         Store.prefs(c).edit().putFloat("font_scale", v).apply()
     }
 
+    var notifAsked: Boolean
+        get() = notifAskedState
+        private set
+
+    fun markNotifAsked(c: Context) {
+        notifAskedState = true
+        Store.prefs(c).edit().putBoolean("notif_asked", true).apply()
+    }
+
+    private var notifAskedState = false
+
+    fun loadNotifAsked(c: Context) {
+        notifAskedState = Store.prefs(c).getBoolean("notif_asked", false)
+    }
+
     val options = listOf(
         1.00f to "عادي",
         1.12f to "كبير",

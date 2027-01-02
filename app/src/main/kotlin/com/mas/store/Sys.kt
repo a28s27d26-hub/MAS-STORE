@@ -8,7 +8,9 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInstaller
+import android.content.pm.PackageManager
 import android.os.Build
+import androidx.core.content.ContextCompat
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -133,6 +135,25 @@ class InstallReceiver : BroadcastReceiver() {
             val msg = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: "تم الإلغاء"
             Downloads.map[id] = Dl(0f, "error", msg)
         }
+    }
+}
+
+object Notifications {
+    fun permissionGranted(c: Context): Boolean {
+        if (Build.VERSION.SDK_INT < 33) return true
+        return ContextCompat.checkSelfPermission(c, android.Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED
+    }
+
+    fun areOn(c: Context): Boolean {
+        if (!permissionGranted(c)) return false
+        val nm = c.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (!nm.areNotificationsEnabled()) return false
+        if (Build.VERSION.SDK_INT >= 26) {
+            val ch = nm.getNotificationChannel(Notify.CHANNEL)
+            if (ch != null && ch.importance == NotificationManager.IMPORTANCE_NONE) return false
+        }
+        return true
     }
 }
 

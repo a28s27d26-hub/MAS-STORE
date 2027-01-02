@@ -26,9 +26,12 @@ class MainActivity : ComponentActivity() {
             Store.boot(this)
             Background.schedule(this)
         }
-        if (Build.VERSION.SDK_INT >= 33 &&
+        Prefs.loadNotifAsked(this)
+        // ask once, the first time the app opens; حسابي has a row that fixes it later if it is off
+        if (Build.VERSION.SDK_INT >= 33 && !Prefs.notifAsked &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
+            Prefs.markNotifAsked(this)
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 71)
         }
         if (BuildConfig.DEBUG && intent?.getStringExtra("test_notify") != null) {
