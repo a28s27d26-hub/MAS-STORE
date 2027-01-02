@@ -15,6 +15,9 @@ adb shell settings put global window_animation_scale 0 >/dev/null 2>&1 || true
 adb shell settings put global transition_animation_scale 0 >/dev/null 2>&1 || true
 adb shell settings put global animator_duration_scale 0 >/dev/null 2>&1 || true
 adb shell settings put global heads_up_notifications_enabled 0 >/dev/null 2>&1 || true
+# the emulator has a hardware keyboard, which hides the soft keyboard: show it anyway so the
+# screenshots prove the device keyboard opens when he taps a field
+adb shell settings put secure show_ime_with_hard_keyboard 1 >/dev/null 2>&1 || true
 adb shell settings put global hide_error_dialogs 1 >/dev/null 2>&1 || true
 adb shell wm dismiss-keyguard >/dev/null 2>&1 || true
 sleep 12
