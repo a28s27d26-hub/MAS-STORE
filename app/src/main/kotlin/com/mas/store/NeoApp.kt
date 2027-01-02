@@ -187,16 +187,17 @@ fun NeoBar(selected: Int, onSelect: (Int) -> Unit) {
         "dl" to t("tab_downloads"),
         "user" to t("tab_account")
     )
-    Box(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp)) {
-        NeoPanel(Modifier.fillMaxWidth().height(58.dp), radius = 24f, level = 0.8f) {
+    // a floating pill with a clear gap on both sides, as in the mockup
+    Box(Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 8.dp)) {
+        NeoPanel(Modifier.fillMaxWidth().height(66.dp), radius = 22f, level = 0.8f) {
             Row(Modifier.fillMaxSize().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 items.forEachIndexed { i, (icon, label) ->
                     val on = i == selected
                     Box(Modifier.weight(1f).fillMaxHeight().clickable { onSelect(i) }, contentAlignment = Alignment.Center) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) {
-                                if (on) NeoPanel(Modifier.size(32.dp), radius = 11f, level = 0.45f) {}
-                                BzIcon(icon, 16.5f, if (on) Neo.accent else Neo.dim)
+                            Box(Modifier.size(34.dp), contentAlignment = Alignment.Center) {
+                                if (on) NeoPanel(Modifier.size(34.dp), radius = 12f, level = 0.45f) {}
+                                BzIcon(icon, 17f, if (on) Neo.accent else Neo.dim)
                             }
                             Spacer(Modifier.height(2.dp))
                             NText(label, 9f, if (on) Neo.text else Neo.dim, if (on) FontWeight.Bold else FontWeight.Normal)
