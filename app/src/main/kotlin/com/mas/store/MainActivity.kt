@@ -50,7 +50,7 @@ class MainActivity : ComponentActivity() {
         Live.onResume(this)
     }
 
-    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         // whatever he answered, carry on to the next thing the app needs
         Perms.ensure(this)

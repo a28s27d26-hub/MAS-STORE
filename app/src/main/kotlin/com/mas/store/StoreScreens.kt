@@ -82,8 +82,10 @@ fun PreparingScreen() {
         verticalArrangement = Arrangement.Center
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Canvas(Modifier.size(s(58f))) {
-                val stroke = s(3.2f).toPx()
+            val ring = s(58f)
+            val strokeDp = s(3.2f)
+            Canvas(Modifier.size(ring)) {
+                val stroke = strokeDp.toPx()
                 drawCircle(
                     color = Color(0x33F0D3A6),
                     radius = (size.minDimension - stroke) / 2f,
