@@ -46,7 +46,7 @@ object Store {
             polling = true
             scope.launch {
                 while (true) {
-                    delay(12000)
+                    delay(6000)
                     runCatching { fetch() }
                 }
             }
@@ -92,6 +92,14 @@ object Store {
                 refreshing = false
             }
         }
+    }
+
+    /** Re-read what is installed on the device right now — no network, no waiting for the poll. */
+    fun rescan() {
+        val c = ctx ?: return
+        val list = apps
+        if (list.isEmpty()) return
+        installed = scanInstalled(c, list)
     }
 
     fun scanInstalled(c: Context, apps: List<App>): Map<String, Long> {

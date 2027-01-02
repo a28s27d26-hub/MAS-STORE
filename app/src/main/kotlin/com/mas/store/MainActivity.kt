@@ -25,6 +25,7 @@ class MainActivity : ComponentActivity() {
         if (!BuildConfig.IS_ADMIN) {
             Store.boot(this)
             Background.schedule(this)
+            Live.register(this)
         }
         Prefs.loadNotifAsked(this)
         // ask once, the first time the app opens; حسابي has a row that fixes it later if it is off
@@ -43,6 +44,21 @@ class MainActivity : ComponentActivity() {
                 if (BuildConfig.IS_ADMIN) AdminApp(route) else StoreApp(route)
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (BuildConfig.IS_ADMIN) return
+        // live: what is installed right now, plus anything the permission was holding back
+        Live.foreground = true
+        Store.rescan()
+        Downloads.resumeAfterPermission(this)
+        Live.onResume(this)
+    }
+
+    override fun onPause() {
+        Live.foreground = false
+        super.onPause()
     }
 
     override fun onNewIntent(intent: Intent) {

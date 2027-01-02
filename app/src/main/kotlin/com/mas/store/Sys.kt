@@ -39,10 +39,33 @@ object Downloads {
         return d.state == "downloading" || d.state == "installing" || d.state == "waiting"
     }
 
+    /** Apps waiting for the install permission, and apks already on disk waiting for it. */
+    private val want = java.util.LinkedHashMap<String, App>()
+    private val ready = java.util.LinkedHashMap<String, Pair<String, File>>()
+
+    fun canInstall(ctx: Context): Boolean =
+        Build.VERSION.SDK_INT < 26 || ctx.packageManager.canRequestPackageInstalls()
+
+    /** The store came back to the front: if the permission is granted now, carry on without asking again. */
+    fun resumeAfterPermission(ctx: Context) {
+        if (!canInstall(ctx)) return
+        val w = want.values.toList(); want.clear()
+        w.forEach { start(ctx, it) }
+        val f = ready.entries.toList(); ready.clear()
+        f.forEach { (id, v) -> install(ctx, id, v.first, v.second) }
+    }
+
     fun start(ctx: Context, app: App) {
         if (isBusy(app.id)) return
         if (app.apkUrl.isBlank()) {
             map[app.id] = Dl(0f, "error", "لا يوجد ملف للتطبيق")
+            return
+        }
+        if (!canInstall(ctx)) {
+            // asked once, up front: after it is granted the download and the install run themselves
+            map[app.id] = Dl(0f, "need_permission", "اسمح للمتجر بتثبيت التطبيقات")
+            want[app.id] = app
+            Notify.installBlocked(ctx, app.name, app.id)
             return
         }
         cancelFlags.remove(app.id)
@@ -76,7 +99,8 @@ object Downloads {
 
     /** Starts the system package installer for a downloaded apk, and says why when it cannot. */
     fun install(ctx: Context, id: String, name: String, file: File): Boolean {
-        if (Build.VERSION.SDK_INT >= 26 && !ctx.packageManager.canRequestPackageInstalls()) {
+        if (!canInstall(ctx)) {
+            ready[id] = name to file
             map[id] = Dl(1f, "need_permission", "اسمح للمتجر بتثبيت التطبيقات")
             Notify.installBlocked(ctx, name, id)
             return false
@@ -93,8 +117,11 @@ object Downloads {
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         map[id] = Dl(1f, "installing")
+        Store.byId(id)?.pkg?.let { Live.awaitingInstall = it }
         val started = runCatching { ctx.startActivity(i) }.isSuccess
-        if (!started) Notify.installReady(ctx, name, i, id)
+        // if the store is not in front, the system blocks that launch: the full-screen notification
+        // brings the installer up over whatever app he is in
+        if (!started || !Live.foreground) Notify.installReady(ctx, name, i, id)
         return true
     }
 
@@ -159,7 +186,7 @@ class DownloadService : Service() {
                 }
             }
         }
-        return START_NOT_STICKY
+        return START_STICKY
     }
 
     private fun build(id: String, name: String, p: Float, text: String): Notification {
@@ -398,9 +425,22 @@ object Notify {
         runCatching { nm.notify(4310, n) }
     }
 
-    fun installReady(c: Context, name: String, view: Intent, appId: String) {
+    const val INSTALL_CHANNEL = "mas_install"
+
+    fun ensureInstallChannel(c: Context) {
+        if (Build.VERSION.SDK_INT < 26) return
         val nm = c.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(c, CHANNEL) else @Suppress("DEPRECATION") Notification.Builder(c)
+        if (nm.getNotificationChannel(INSTALL_CHANNEL) != null) return
+        val ch = NotificationChannel(INSTALL_CHANNEL, "التثبيت", NotificationManager.IMPORTANCE_HIGH)
+        ch.description = "يفتح المثبّت لما التحميل يخلص، حتى لو انت في تطبيق تاني"
+        ch.setShowBadge(true)
+        nm.createNotificationChannel(ch)
+    }
+
+    fun installReady(c: Context, name: String, view: Intent, appId: String) {
+        ensureInstallChannel(c)
+        val nm = c.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(c, INSTALL_CHANNEL) else @Suppress("DEPRECATION") Notification.Builder(c)
         val pi = PendingIntent.getActivity(
             c, 4311, view,
             if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT else PendingIntent.FLAG_UPDATE_CURRENT
@@ -410,6 +450,8 @@ object Notify {
             .setContentText("التحميل خلص — اضغط هنا لبدء التثبيت")
             .setAutoCancel(true)
             .setContentIntent(pi)
+            .setPriority(Notification.PRIORITY_HIGH)
+            .setFullScreenIntent(pi, true)   // brings the installer up over whatever app is open
             .build()
         runCatching { nm.notify(4311, n) }
     }

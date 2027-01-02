@@ -42,24 +42,6 @@ echo "app id: $APP_ID"
 adb shell am start -n com.mas.store/.MainActivity --es open home >/dev/null 2>&1
 sleep 12
 shot 01-store-home
-# the download flow goes last: this is the step that has been killing the emulator
-adb shell am start -n com.mas.store/.MainActivity --es open detail --es app "$APP_ID" >/dev/null 2>&1
-sleep 5
-adb shell input tap 540 2280 >/dev/null 2>&1
-sleep 2
-adb logcat -d -s AndroidRuntime:E DownloadService:V | tail -30
-echo "=== download notification ==="
-adb shell "dumpsys notification --noredact | grep -A 18 'mas_downloads'" | head -30
-sleep 3
-shot 03b-download-running
-sleep 3
-shot 15-download-notification
-sleep 10
-shot 16-after-download
-adb shell input swipe 540 1900 540 800 400 >/dev/null 2>&1
-sleep 3
-shot 04-app-detail-scroll
-
 adb shell am start -n com.mas.store/.MainActivity --es open detail --es app "$APP_ID" >/dev/null 2>&1
 sleep 6
 shot 03-app-detail
@@ -266,6 +248,43 @@ for f in shots/app-*.png; do
     -H "Content-Type: image/png" -H "x-upsert: true" --data-binary @"$f" >/dev/null || echo "upload failed: $name"
 done
 echo "uploaded app screenshots:"; ls shots/app-*.png | wc -l
+
+# --- the download flow, done the way he does it ---
+if device_alive; then
+  echo "=== the install permission is asked once, up front ==="
+  adb shell appops set com.mas.store REQUEST_INSTALL_PACKAGES deny >/dev/null 2>&1 || true
+  adb shell am force-stop com.mas.store >/dev/null 2>&1 || true
+  sleep 2
+  adb shell am start -n com.mas.store/.MainActivity --es open detail --es app "$APP_ID" >/dev/null 2>&1
+  sleep 7
+  adb shell input tap 540 2280 >/dev/null 2>&1
+  sleep 4
+  shot 15a-install-permission-asked
+  echo "=== grant it once, come back: it must carry on by itself ==="
+  adb shell appops set com.mas.store REQUEST_INSTALL_PACKAGES allow >/dev/null 2>&1 || true
+  adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 2
+  adb shell am start -n com.mas.store/.MainActivity --es open detail --es app "$APP_ID" >/dev/null 2>&1
+  sleep 4
+  shot 15b-install-continues
+  echo "=== swipe the store out of recents while it downloads ==="
+  adb shell input keyevent KEYCODE_APP_SWITCH >/dev/null 2>&1; sleep 2
+  adb shell input swipe 540 1300 540 150 120 >/dev/null 2>&1; sleep 2
+  adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 3
+  shot 15c-home-while-downloading
+  adb shell "dumpsys notification --noredact | grep -A 12 mas_downloads" | head -22
+  adb shell cmd statusbar expand-notifications >/dev/null 2>&1 || true
+  sleep 3
+  shot 15d-notification-progress
+  adb shell cmd statusbar collapse >/dev/null 2>&1 || true
+  echo "=== the installer must come up over the home screen ==="
+  sleep 14
+  shot 15e-installer-over-home
+  echo "installed after: $(adb shell dumpsys package com.mas.alsalah | grep -m1 versionName)"
+  sleep 10
+  shot 15f-after-install
+  adb logcat -d -s AndroidRuntime:E | tail -20
+  adb shell "dumpsys activity activities | grep -m3 -i 'mResumedActivity\|topResumedActivity'" || true
+fi
 
 # isolation: can the app post at all?
 adb logcat -d -s MasNotify | tail -10
