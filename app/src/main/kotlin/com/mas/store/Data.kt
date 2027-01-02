@@ -67,6 +67,64 @@ object Net {
 
     fun rpc(name: String, args: JSONObject): String = post("/rest/v1/rpc/$name", args.toString())
 
+    /** An RPC called with the user's own access token instead of the anon key. */
+    fun rpcWith(name: String, args: JSONObject, bearer: String): String {
+        val c = URL(Cfg.URL + "/rest/v1/rpc/$name").openConnection() as HttpURLConnection
+        c.requestMethod = "POST"
+        c.connectTimeout = 15000
+        c.readTimeout = 25000
+        c.doOutput = true
+        c.setRequestProperty("apikey", Cfg.ANON)
+        c.setRequestProperty("Authorization", "Bearer " + bearer)
+        c.setRequestProperty("Content-Type", "application/json")
+        try {
+            c.outputStream.use { it.write(args.toString().toByteArray(Charsets.UTF_8)) }
+            return read(c)
+        } finally { c.disconnect() }
+    }
+
+    /** Auth (GoTrue) endpoint: /auth/v1/... with the project's anon key. */
+    fun authPost(path: String, body: JSONObject, bearer: String?): String {
+        val c = URL(Cfg.URL + path).openConnection() as HttpURLConnection
+        c.requestMethod = "POST"
+        c.connectTimeout = 15000
+        c.readTimeout = 25000
+        c.doOutput = true
+        c.setRequestProperty("apikey", Cfg.ANON)
+        c.setRequestProperty("Authorization", "Bearer " + (bearer ?: Cfg.ANON))
+        c.setRequestProperty("Content-Type", "application/json")
+        try {
+            c.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+            return read(c)
+        } finally { c.disconnect() }
+    }
+
+    fun restGet(path: String, bearer: String): String {
+        val c = URL(Cfg.URL + path).openConnection() as HttpURLConnection
+        c.requestMethod = "GET"
+        c.connectTimeout = 15000
+        c.readTimeout = 25000
+        c.setRequestProperty("apikey", Cfg.ANON)
+        c.setRequestProperty("Authorization", "Bearer " + bearer)
+        try { return read(c) } finally { c.disconnect() }
+    }
+
+    fun restPost(path: String, rows: JSONArray, bearer: String): String {
+        val c = URL(Cfg.URL + path).openConnection() as HttpURLConnection
+        c.requestMethod = "POST"
+        c.connectTimeout = 15000
+        c.readTimeout = 25000
+        c.doOutput = true
+        c.setRequestProperty("apikey", Cfg.ANON)
+        c.setRequestProperty("Authorization", "Bearer " + bearer)
+        c.setRequestProperty("Content-Type", "application/json")
+        c.setRequestProperty("Prefer", "return=representation")
+        try {
+            c.outputStream.use { it.write(rows.toString().toByteArray(Charsets.UTF_8)) }
+            return read(c)
+        } finally { c.disconnect() }
+    }
+
     fun upload(path: String, bytes: ByteArray, mime: String): String {
         val c = URL(Cfg.URL + "/storage/v1/object/" + path).openConnection() as HttpURLConnection
         c.requestMethod = "POST"

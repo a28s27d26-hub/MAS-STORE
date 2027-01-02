@@ -24,6 +24,7 @@ class MainActivity : ComponentActivity() {
         // Only the store app watches the catalogue; the admin app must not post store notifications.
         if (!BuildConfig.IS_ADMIN) {
             Store.boot(this)
+            Acc.load(this)
             Background.schedule(this)
             Live.register(this)
         }
@@ -36,7 +37,7 @@ class MainActivity : ComponentActivity() {
         route.value = parse(intent)
         setContent {
             BzTheme {
-                if (BuildConfig.IS_ADMIN) AdminApp(route) else StoreApp(route)
+                if (BuildConfig.IS_ADMIN) AdminApp(route) else NeoRoot(route)
             }
         }
     }

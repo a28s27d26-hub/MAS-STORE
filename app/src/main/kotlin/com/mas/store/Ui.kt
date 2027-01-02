@@ -211,6 +211,26 @@ fun BzIcon(kind: String, sz: Float, color: Color, modifier: Modifier = Modifier,
                     cubicTo(w * 0.6f, h * 0.6f, w * 0.76f, h * 0.63f, w * 0.81f, h * 0.86f)
                 }, color, style = stroke)
             }
+            "filter" -> {
+                for (i in 0..2) {
+                    val y = h * (0.24f + i * 0.26f)
+                    drawLine(color, Offset(w * 0.12f, y), Offset(w * 0.88f, y), strokeWidth = w * 0.085f, cap = StrokeCap.Round)
+                    val kx = if (i == 0) w * 0.62f else if (i == 1) w * 0.36f else w * 0.7f
+                    drawCircle(Neo.bg, radius = w * 0.075f, center = Offset(kx, y))
+                    drawCircle(color, radius = w * 0.075f, center = Offset(kx, y), style = Stroke(width = w * 0.07f))
+                }
+            }
+            "games" -> {
+                drawRoundRect(
+                    color,
+                    topLeft = Offset(w * 0.1f, h * 0.24f),
+                    size = androidx.compose.ui.geometry.Size(w * 0.8f, h * 0.52f),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(w * 0.2f),
+                    style = stroke
+                )
+                drawCircle(color, radius = w * 0.045f, center = Offset(w * 0.36f, h * 0.5f))
+                drawCircle(color, radius = w * 0.045f, center = Offset(w * 0.64f, h * 0.5f))
+            }
             "bell" -> {
                 drawPath(p {
                     moveTo(w * 0.26f, h * 0.66f)

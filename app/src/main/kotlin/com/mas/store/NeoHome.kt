@@ -1,0 +1,307 @@
+package com.mas.store
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
+
+// ---------------------------------------------------------------- helpers
+
+fun sizeLabel(bytes: Long): String {
+    if (bytes <= 0) return "—"
+    val mb = bytes / 1048576.0
+    return if (mb >= 1000) {
+        String.format(java.util.Locale.US, "%.1f GB", mb / 1024.0)
+    } else {
+        String.format(java.util.Locale.US, "%.1f %s", mb, t("mb"))
+    }
+}
+
+fun countLabel(n: Int): String {
+    if (n < 1000) return n.toString()
+    val k = n / 1000.0
+    return String.format(java.util.Locale.US, "%.1f ألف")
+}
+
+fun ratingLabel(r: Double): String = String.format(java.util.Locale.US, "%.1f", if (r <= 0.0) 4.8 else r)
+
+/** Where the app stands right now, from the device and the live download map. */
+enum class State { INSTALL, UPDATE, OPEN, DOWNLOADING, WAITING, NEED_PERMISSION, ERROR }
+
+fun appState(app: App): State {
+    val d = Downloads.map[app.id]?.state
+    val inst = Store.installedCode(app.pkg)
+    return when {
+        d == "need_permission" -> State.NEED_PERMISSION
+        d == "error" -> State.ERROR
+        d == "downloading" || d == "installing" -> State.DOWNLOADING
+        d == "waiting" -> State.WAITING
+        inst != null && inst < app.versionCode -> State.UPDATE
+        inst != null -> State.OPEN
+        else -> State.INSTALL
+    }
+}
+
+// ---------------------------------------------------------------- home
+
+@Composable
+fun HomeScreen(
+    onOpen: (String) -> Unit,
+    onBell: () -> Unit,
+    onSeeAll: (Int) -> Unit,
+    gamesOnly: Boolean = false,
+    bottomBar: @Composable () -> Unit
+) {
+    var cat by remember { mutableStateOf(0) }
+    var query by remember { mutableStateOf("") }
+    val apps = Store.apps
+    val filtered = apps.filter { a ->
+        val c = if (gamesOnly) 1 else cat
+        val catOk = when (c) {
+            1 -> a.category.contains("لع") || a.category.contains("game", true)
+            2 -> !a.category.contains("لع") && !a.category.contains("إسلام") && !a.category.contains("دين")
+            3 -> a.category.contains("إسلام") || a.category.contains("دين")
+            else -> true
+        }
+        catOk && (query.isBlank() || a.name.contains(query, true))
+    }
+    val featured = filtered.firstOrNull { it.featured } ?: filtered.firstOrNull()
+    val others = filtered.filter { it.id != featured?.id }
+
+    Column(Modifier.fillMaxSize()) {
+        LazyColumn(
+            Modifier.weight(1f).fillMaxWidth(),
+            contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 10.dp, bottom = 18.dp)
+        ) {
+            item { HeaderRow(onBell) }
+            item { Spacer(Modifier.height(18.dp)) }
+            item { SearchRow(query) { query = it } }
+            item { Spacer(Modifier.height(14.dp)) }
+            item { CategorySegment(if (gamesOnly) 1 else cat) { cat = it } }
+            item { Spacer(Modifier.height(20.dp)) }
+
+            if (featured != null) {
+                item { SectionRow(t("for_you"), t("newest"), onSeeAll = { onSeeAll(if (gamesOnly) 1 else cat) }) }
+                item { Spacer(Modifier.height(12.dp)) }
+                item { HeroCard(featured, onOpen) }
+                item { Spacer(Modifier.height(20.dp)) }
+            }
+            if (others.isNotEmpty()) {
+                item { SectionRow(t("all_apps"), t("see_all"), onSeeAll = { onSeeAll(if (gamesOnly) 1 else cat) }) }
+                item { Spacer(Modifier.height(12.dp)) }
+                items(others) { a ->
+                    AppRow(a, onOpen)
+                    Spacer(Modifier.height(12.dp))
+                }
+            }
+            val ups = Store.updates
+            if (ups.isNotEmpty()) {
+                item { Spacer(Modifier.height(8.dp)) }
+                item { SectionRow(t("latest_updates"), t("see_all"), onSeeAll = { onSeeAll(if (gamesOnly) 1 else cat) }) }
+                item { Spacer(Modifier.height(12.dp)) }
+                items(ups.take(3)) { a ->
+                    AppRow(a, onOpen)
+                    Spacer(Modifier.height(12.dp))
+                }
+            }
+        }
+        bottomBar()
+    }
+}
+
+@Composable
+private fun HeaderRow(onBell: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            Modifier.size(46.dp).clip(CircleShape).background(Neo.bg).clickable { onBell() },
+            contentAlignment = Alignment.Center
+        ) {
+            NeoPanel(Modifier.size(46.dp), radius = 23f, level = 0.7f) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    BzIcon("bell", 19f, Neo.text)
+                }
+            }
+        }
+        Spacer(Modifier.weight(1f))
+        Column(horizontalAlignment = Alignment.End) {
+            NText(t("store"), 26f, Neo.text, FontWeight.Bold, spacing = -0.4f)
+            Spacer(Modifier.height(3.dp))
+            NText(ar(Store.apps.size) + " " + t("apps_today"), 11.5f, Neo.dim)
+        }
+    }
+}
+
+@Composable
+private fun SearchRow(query: String, onChange: (String) -> Unit) {
+    NeoInset(Modifier.fillMaxWidth().height(54.dp), radius = 27f) {
+        Row(Modifier.fillMaxSize().padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+            BzIcon("search", 18f, Neo.dim)
+            Spacer(Modifier.width(12.dp))
+            Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                if (query.isEmpty()) NText(t("search_hint"), 13.5f, Neo.dim, maxLines = 1)
+                BasicTextField(
+                    value = query,
+                    onValueChange = onChange,
+                    singleLine = true,
+                    textStyle = TextStyle(color = Neo.text, fontSize = 13.5f, fontFamily = Cairo),
+                    cursorBrush = SolidColor(Neo.accent),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+            Spacer(Modifier.width(10.dp))
+            BzIcon("filter", 18f, Neo.dim)
+        }
+    }
+}
+
+@Composable
+private fun CategorySegment(selected: Int, onSelect: (Int) -> Unit) {
+    val labels = listOf(t("all"), t("games"), t("tools"), t("deen"))
+    NeoInset(Modifier.fillMaxWidth().height(54.dp), radius = 27f) {
+        Row(Modifier.fillMaxSize().padding(5.dp), verticalAlignment = Alignment.CenterVertically) {
+            labels.forEachIndexed { i, label ->
+                val on = i == selected
+                Box(Modifier.weight(1f).fillMaxHeight()) {
+                    if (on) {
+                        NeoPanel(Modifier.fillMaxSize(), radius = 22f, level = 0.55f) {}
+                    }
+                    Box(
+                        Modifier.fillMaxSize().clickable { onSelect(i) },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        NText(label, 13f, if (on) Neo.text else Neo.dim, if (on) FontWeight.Bold else FontWeight.Normal)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SectionRow(title: String, action: String, onSeeAll: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        NText(title, 15.5f, Neo.text, FontWeight.Bold)
+        Spacer(Modifier.weight(1f))
+        Box(Modifier.clickable { onSeeAll() }) {
+            NText(action, 11.5f, Neo.dim)
+        }
+    }
+}
+
+@Composable
+private fun HeroCard(app: App, onOpen: (String) -> Unit) {
+    NeoPanel(Modifier.fillMaxWidth(), radius = 24f) {
+        Row(
+            Modifier.fillMaxWidth().clickable { onOpen(app.id) }.padding(18.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+                NText(t("featured"), 10.5f, Neo.accent, FontWeight.Bold, spacing = 0.4f)
+                Spacer(Modifier.height(6.dp))
+                NText(app.name, 24f, Neo.text, FontWeight.Bold)
+                Spacer(Modifier.height(6.dp))
+                NText(app.description.take(48), 11.5f, Neo.dim, align = TextAlign.End, maxLines = 2)
+                Spacer(Modifier.height(10.dp))
+                NText(
+                    sizeLabel(app.apkSize) + "  ·  " + countLabel(app.downloads) + " " + t("downloads_word") +
+                        "  ·  " + ratingLabel(app.rating) + " ★",
+                    10f, Neo.dim, maxLines = 1
+                )
+            }
+            Spacer(Modifier.width(16.dp))
+            AppIconTile(app, 86f, 24f)
+        }
+    }
+}
+
+@Composable
+private fun AppRow(app: App, onOpen: (String) -> Unit) {
+    NeoPanel(Modifier.fillMaxWidth(), radius = 22f, level = 0.75f) {
+        Row(
+            Modifier.fillMaxWidth().clickable { onOpen(app.id) }.padding(horizontal = 14.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            InstallButton(app)
+            Spacer(Modifier.weight(1f))
+            Column(horizontalAlignment = Alignment.End) {
+                NText(app.name, 16f, Neo.text, FontWeight.Bold)
+                Spacer(Modifier.height(4.dp))
+                NText(app.description.take(30), 10.5f, Neo.dim, maxLines = 1)
+                Spacer(Modifier.height(5.dp))
+                NText(
+                    sizeLabel(app.apkSize) + "  ·  " + countLabel(app.downloads) + " " + t("downloads_word"),
+                    9.5f, Neo.faint, maxLines = 1
+                )
+            }
+            Spacer(Modifier.width(14.dp))
+            AppIconTile(app, 56f, 17f)
+        }
+    }
+}
+
+@Composable
+fun AppIconTile(app: App, size: Float, radius: Float) {
+    Box(
+        Modifier.size(size.dp).clip(RoundedCornerShape(radius.dp))
+            .background(Brush.linearGradient(listOf(Color(0xFF3A3F49), Color(0xFF23272E))))
+    ) {
+        if (app.iconUrl.isNotBlank()) {
+            AsyncImage(
+                model = app.iconUrl,
+                contentDescription = app.name,
+                modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(radius.dp))
+            )
+        }
+    }
+}
+
+@Composable
+fun InstallButton(app: App) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val st = appState(app)
+    val label = when (st) {
+        State.INSTALL -> t("install")
+        State.UPDATE -> t("update")
+        State.OPEN -> t("open")
+        State.DOWNLOADING -> ar(((Downloads.map[app.id]?.progress ?: 0f) * 100).toInt()) + "٪"
+        State.WAITING -> t("waiting")
+        State.NEED_PERMISSION -> t("install")
+        State.ERROR -> t("retry")
+    }
+    val primary = st == State.INSTALL
+    val mod = Modifier.width(74.dp).height(36.dp)
+    val act = {
+        when (st) {
+            State.OPEN -> openApp(ctx, app.pkg)
+            State.NEED_PERMISSION -> Downloads.openInstallSettings(ctx)
+            State.DOWNLOADING, State.WAITING -> Unit
+            else -> Downloads.start(ctx, app)
+        }
+    }
+    if (primary) {
+        NeoPrimary(mod, radius = 13f, onClick = act, label = label, size = 12.5f)
+    } else {
+        NeoQuiet(mod, radius = 13f, onClick = act, label = label, size = 12.5f,
+            tint = if (st == State.DOWNLOADING || st == State.WAITING) Neo.dim else Neo.accent)
+    }
+}
