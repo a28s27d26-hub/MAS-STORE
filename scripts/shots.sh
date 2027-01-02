@@ -42,6 +42,24 @@ echo "app id: $APP_ID"
 adb shell am start -n com.mas.store/.MainActivity --es open home >/dev/null 2>&1
 sleep 12
 shot 01-store-home
+# the download flow goes last: this is the step that has been killing the emulator
+adb shell am start -n com.mas.store/.MainActivity --es open detail --es app "$APP_ID" >/dev/null 2>&1
+sleep 5
+adb shell input tap 540 2280 >/dev/null 2>&1
+sleep 2
+adb logcat -d -s AndroidRuntime:E DownloadService:V | tail -30
+echo "=== download notification ==="
+adb shell "dumpsys notification --noredact | grep -A 18 'mas_downloads'" | head -30
+sleep 3
+shot 03b-download-running
+sleep 3
+shot 15-download-notification
+sleep 10
+shot 16-after-download
+adb shell input swipe 540 1900 540 800 400 >/dev/null 2>&1
+sleep 3
+shot 04-app-detail-scroll
+
 adb shell am start -n com.mas.store/.MainActivity --es open detail --es app "$APP_ID" >/dev/null 2>&1
 sleep 6
 shot 03-app-detail
@@ -195,23 +213,6 @@ cap_horror() {
   done
   adb shell am force-stop com.mohamed.horrorhouse >/dev/null 2>&1 || true
 }
-
-# the download flow goes last: this is the step that has been killing the emulator
-adb shell am start -n com.mas.store/.MainActivity --es open detail --es app "$APP_ID" >/dev/null 2>&1
-sleep 5
-adb shell input tap 540 2280 >/dev/null 2>&1
-sleep 2
-echo "=== download notification ==="
-adb shell "dumpsys notification --noredact | grep -A 18 'mas_downloads'" | head -30
-sleep 3
-shot 03b-download-running
-sleep 3
-shot 15-download-notification
-sleep 10
-shot 16-after-download
-adb shell input swipe 540 1900 540 800 400 >/dev/null 2>&1
-sleep 3
-shot 04-app-detail-scroll
 
 # real update notification: install an older build of al-salah, let the store notice it
 if device_alive; then
