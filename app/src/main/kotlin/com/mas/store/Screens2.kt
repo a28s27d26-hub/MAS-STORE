@@ -136,7 +136,7 @@ fun AppDetailScreen(
                         .border(s(1f), Color(0x4DD8A86A), RoundedCornerShape(s(20f)))
                         .padding(horizontal = s(10f), vertical = s(4f))
                 ) {
-                    BzText(shortSize(app.apkSize), 9f, FontWeight.Black, Bz.cream)
+                    BzText(sizeEn(app.apkSize), 12f, FontWeight.Black, Bz.cream, letterSpacing = 0.2f)
                 }
             }
             Box(
@@ -266,9 +266,11 @@ fun AppDetailScreen(
     if (viewer == null) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
         val state = dl?.state
         val label = when {
+            state == "waiting" -> "في انتظار التحميل…"
             state == "downloading" -> "جاري التحميل · " + ar(((dl?.progress ?: 0f) * 100).toInt()) + "٪"
-            state == "installing" -> "جاري التثبيت…"
-            state == "error" -> "تعذر التحميل — حاول مرة أخرى"
+            state == "installing" -> "جارٍ فتح المثبّت…"
+            state == "need_permission" -> "اسمح بالتثبيت من الإعدادات"
+            state == "error" -> dl?.message?.takeIf { it.isNotBlank() } ?: "تعذر التحميل — حاول مرة أخرى"
             installedCode != null && installedCode < app.versionCode -> "تحديث"
             installedCode != null -> "فتح"
             else -> "تثبيت"
@@ -282,8 +284,12 @@ fun AppDetailScreen(
                     .fillMaxWidth()
                     .height(s(52f))
                     .clickable {
-                        if (installedCode != null && installedCode >= app.versionCode) openApp(ctx, app.pkg)
-                        else Downloads.start(ctx, app)
+                        when {
+                            state == "need_permission" -> Downloads.openInstallSettings(ctx)
+                            installedCode != null && installedCode >= app.versionCode -> openApp(ctx, app.pkg)
+                            state == "downloading" || state == "waiting" || state == "installing" -> Unit
+                            else -> Downloads.start(ctx, app)
+                        }
                     },
                 radius = 14f
             ) {
@@ -292,7 +298,13 @@ fun AppDetailScreen(
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    BzIcon(if (installedCode != null && installedCode >= app.versionCode) "play" else "dl", 15f, Bz.ink)
+                    BzIcon(
+                        when {
+                            state == "need_permission" -> "eye"
+                            installedCode != null && installedCode >= app.versionCode -> "play"
+                            else -> "dl"
+                        }, 15f, Bz.ink
+                    )
                     Spacer(Modifier.width(s(8f)))
                     BzText(label, 13f, FontWeight.Black, Bz.ink)
                 }
@@ -515,17 +527,40 @@ fun NotificationsScreen(onOpen: (String) -> Unit, onBack: () -> Unit) {
 }
 
 @Composable
-fun Field(label: String, value: String, onChange: (String) -> Unit, single: Boolean = true, height: Float = 46f) {
+fun Field(
+    label: String,
+    value: String,
+    onChange: (String) -> Unit,
+    single: Boolean = true,
+    height: Float = 46f,
+    secret: Boolean = false
+) {
+    var shown by remember { mutableStateOf(!secret) }
     Glass(Modifier.fillMaxWidth().height(s(height)), radius = 14f) {
-        Column(Modifier.padding(horizontal = s(14f), vertical = s(9f))) {
-            BzText(label, 8f, FontWeight.Black, Color(0xFFB9A489), letterSpacing = 1.4f)
-            BasicTextField(
-                value = value,
-                onValueChange = onChange,
-                singleLine = single,
-                textStyle = TextStyle(color = Bz.text, fontSize = ts(11.5f), fontFamily = Cairo),
-                modifier = Modifier.fillMaxWidth()
-            )
+        Row(
+            Modifier.padding(horizontal = s(14f), vertical = s(9f)).fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                BzText(label, 8f, FontWeight.Black, Color(0xFFB9A489), letterSpacing = 1.4f)
+                BasicTextField(
+                    value = value,
+                    onValueChange = onChange,
+                    singleLine = single,
+                    textStyle = TextStyle(color = Bz.text, fontSize = ts(11.5f), fontFamily = Cairo),
+                    visualTransformation = if (shown) androidx.compose.ui.text.input.VisualTransformation.None
+                    else androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+            if (secret) {
+                Box(
+                    Modifier.size(s(30f)).clickable { shown = !shown },
+                    contentAlignment = Alignment.Center
+                ) {
+                    BzIcon(if (shown) "eye" else "eyeoff", 15f, Color(0xFFB9A489))
+                }
+            }
         }
     }
 }

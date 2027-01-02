@@ -95,11 +95,24 @@ fun ar(n: Int): String = ar(n.toLong())
 
 fun ar(s: String): String = arDigits(s)
 
-fun shortSize(bytes: Long): String {
+fun shortSize(bytes: Long): String = sizeEn(bytes)
+
+/** Size in English units, the way a store shows it: 105 MB, 1.2 GB. */
+fun sizeEn(bytes: Long): String {
     if (bytes <= 0) return "—"
+    val gb = bytes / (1024.0 * 1024.0 * 1024.0)
+    if (gb >= 1.0) return trimNum(gb) + " GB"
     val mb = bytes / (1024.0 * 1024.0)
-    return if (mb >= 1) ar(String.format("%.1f", mb).trimEnd('0').trimEnd('.')) + " ميجا"
-    else ar((bytes / 1024).toString()) + " كيلو"
+    if (mb >= 1.0) return trimNum(mb) + " MB"
+    val kb = bytes / 1024.0
+    return trimNum(kb) + " KB"
+}
+
+private fun trimNum(v: Double): String {
+    val s = if (v >= 100) String.format(java.util.Locale.US, "%.0f", v)
+    else if (v >= 10) String.format(java.util.Locale.US, "%.1f", v)
+    else String.format(java.util.Locale.US, "%.1f", v)
+    return s.trimEnd('0').trimEnd('.')
 }
 
 @Composable

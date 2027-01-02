@@ -146,75 +146,199 @@ fun AdminApp(route: androidx.compose.runtime.MutableState<Route>) {
 
 @Composable
 fun AdminLogin(onDone: (String) -> Unit) {
+    var mode by remember { mutableStateOf("login") }        // login | create | forgot | recovery
     var key by remember { mutableStateOf("") }
+    var key2 by remember { mutableStateOf("") }
+    var recovery by remember { mutableStateOf("") }
+    var newKey by remember { mutableStateOf("") }
+    var shownCode by remember { mutableStateOf("") }
+    var hasKey by remember { mutableStateOf<Boolean?>(null) }
     var msg by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+
+    LaunchedEffect(Unit) {
+        hasKey = runCatching { Repo.adminHasKey() }.getOrNull()
+    }
+
     Column(
         Modifier.fillMaxSize().padding(horizontal = s(24f)).verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Spacer(Modifier.height(s(90f)))
+        Spacer(Modifier.height(s(70f)))
         DiamondMark(68f, 20f)
         Spacer(Modifier.height(s(18f)))
         BzText("MAS ADMIN", 22f, FontWeight.Black, Bz.text, letterSpacing = -0.6f)
         Spacer(Modifier.height(s(6f)))
         BzText("لوحة تحكم ماس ستور", 11f, FontWeight.Normal, Color(0xFFD9C8AF))
-        Spacer(Modifier.height(s(26f)))
-        Field("مفتاح الدخول", key, { key = it })
-        Spacer(Modifier.height(s(12f)))
-        Bronze(
-            Modifier.fillMaxWidth().height(s(50f)).clickable {
-                if (!busy && key.length >= 6) {
-                    busy = true
-                    msg = null
-                    scope.launch {
-                        val t = runCatching { Repo.adminLogin(key) }.getOrNull()
-                        if (t != null) onDone(t) else msg = "المفتاح غير صحيح"
-                        busy = false
+        Spacer(Modifier.height(s(24f)))
+
+        when (mode) {
+            "login" -> {
+                Field("مفتاح الدخول", key, { key = it }, secret = true)
+                Spacer(Modifier.height(s(12f)))
+                Bronze(
+                    Modifier.fillMaxWidth().height(s(50f)).clickable {
+                        if (!busy && key.length >= 6) {
+                            busy = true; msg = null
+                            scope.launch {
+                                val t = runCatching { Repo.adminLogin(key) }.getOrNull()
+                                if (t != null) onDone(t) else msg = "المفتاح غير صحيح"
+                                busy = false
+                            }
+                        }
+                    },
+                    radius = 14f
+                ) {
+                    Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                        BzText(if (busy) "جاري الدخول…" else "دخول", 13f, FontWeight.Black, Bz.ink)
                     }
                 }
-            },
-            radius = 14f
-        ) {
-            Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                BzText(if (busy) "جاري الدخول…" else "دخول", 13f, FontWeight.Black, Bz.ink)
+                Spacer(Modifier.height(s(10f)))
+                if (hasKey == false) {
+                    Box(
+                        Modifier.fillMaxWidth().height(s(44f)).clickable {
+                            key = ""; key2 = ""; msg = null; mode = "create"
+                        },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        BzText("أول مرة؟ اعمل مفتاح جديد", 11.5f, FontWeight.Black, Bz.gold)
+                    }
+                }
+                Box(
+                    Modifier.fillMaxWidth().height(s(40f)).clickable {
+                        recovery = ""; newKey = ""; msg = null; mode = "forgot"
+                    },
+                    contentAlignment = Alignment.Center
+                ) {
+                    BzText("نسيت المفتاح؟", 10.5f, FontWeight.Bold, Color(0xFFCBB89E))
+                }
+            }
+
+            "create" -> {
+                BzText(
+                    "اكتب المفتاح اللي هتفتح بيه اللوحة (٦ حروف على الأقل)، وبعده هتلاقي كود استرجاع تحفظه.",
+                    9.5f, FontWeight.Normal, Color(0xFFCBB89E), align = TextAlign.Center, lineHeight = 15f,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(Modifier.height(s(12f)))
+                Field("المفتاح الجديد", key, { key = it }, secret = true)
+                Spacer(Modifier.height(s(10f)))
+                Field("اكتب المفتاح تاني", key2, { key2 = it }, secret = true)
+                Spacer(Modifier.height(s(14f)))
+                Bronze(
+                    Modifier.fillMaxWidth().height(s(50f)).clickable {
+                        if (!busy && key.length >= 6) {
+                            busy = true; msg = null
+                            scope.launch {
+                                if (key != key2) {
+                                    msg = "المفتاحين مش زي بعض"
+                                } else {
+                                    val code = recoveryCode()
+                                    val t = runCatching { Repo.adminBootstrap(key, code) }.getOrNull()
+                                    if (t != null) {
+                                        shownCode = code
+                                        mode = "recovery"
+                                    } else {
+                                        msg = "فيه مفتاح موجود بالفعل — استخدم «نسيت المفتاح؟»"
+                                        hasKey = true
+                                    }
+                                }
+                                busy = false
+                            }
+                        }
+                    },
+                    radius = 14f
+                ) {
+                    Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                        BzText(if (busy) "جاري الإنشاء…" else "إنشاء المفتاح", 13f, FontWeight.Black, Bz.ink)
+                    }
+                }
+                Spacer(Modifier.height(s(8f)))
+                Box(
+                    Modifier.fillMaxWidth().height(s(38f)).clickable { mode = "login"; msg = null },
+                    contentAlignment = Alignment.Center
+                ) { BzText("رجوع", 10.5f, FontWeight.Bold, Color(0xFFCBB89E)) }
+            }
+
+            "forgot" -> {
+                BzText(
+                    "اكتب كود الاسترجاع اللي ظهرلك وقت إنشاء المفتاح، وبعده اختار مفتاح جديد.",
+                    9.5f, FontWeight.Normal, Color(0xFFCBB89E), align = TextAlign.Center, lineHeight = 15f,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(Modifier.height(s(12f)))
+                Field("كود الاسترجاع", recovery, { recovery = it })
+                Spacer(Modifier.height(s(10f)))
+                Field("المفتاح الجديد", newKey, { newKey = it }, secret = true)
+                Spacer(Modifier.height(s(14f)))
+                Bronze(
+                    Modifier.fillMaxWidth().height(s(50f)).clickable {
+                        if (!busy && recovery.length >= 8 && newKey.length >= 6) {
+                            busy = true; msg = null
+                            scope.launch {
+                                val t = runCatching { Repo.adminResetKey(recovery, newKey) }.getOrNull()
+                                if (t != null) onDone(t) else msg = "كود الاسترجاع مش صح"
+                                busy = false
+                            }
+                        }
+                    },
+                    radius = 14f
+                ) {
+                    Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                        BzText(if (busy) "جاري التعيين…" else "تعيين مفتاح جديد", 13f, FontWeight.Black, Bz.ink)
+                    }
+                }
+                Spacer(Modifier.height(s(8f)))
+                Box(
+                    Modifier.fillMaxWidth().height(s(38f)).clickable { mode = "login"; msg = null },
+                    contentAlignment = Alignment.Center
+                ) { BzText("رجوع", 10.5f, FontWeight.Bold, Color(0xFFCBB89E)) }
+            }
+
+            else -> {
+                BzText("احفظ كود الاسترجاع", 13f, FontWeight.Black, Bz.text, align = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                Spacer(Modifier.height(s(8f)))
+                Glass(Modifier.fillMaxWidth(), radius = 16f) {
+                    Box(Modifier.padding(s(16f)), contentAlignment = Alignment.Center) {
+                        BzText(shownCode, 17f, FontWeight.Black, Bz.gold, letterSpacing = 2f, align = TextAlign.Center)
+                    }
+                }
+                Spacer(Modifier.height(s(10f)))
+                BzText(
+                    "ده الكود الوحيد اللي بيعيدلك المفتاح لو نسيته. صوّره أو اكتبه في مكان آمن — مش هيظهر تاني.",
+                    9.5f, FontWeight.Normal, Color(0xFFE9A07A), align = TextAlign.Center, lineHeight = 15f,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(Modifier.height(s(14f)))
+                Bronze(
+                    Modifier.fillMaxWidth().height(s(50f)).clickable {
+                        scope.launch {
+                            val t = runCatching { Repo.adminLogin(key) }.getOrNull()
+                            if (t != null) onDone(t) else msg = "المفتاح اتعمل — افتح اللوحة واكتبه"
+                        }
+                    },
+                    radius = 14f
+                ) {
+                    Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                        BzText("حفظته — افتح اللوحة", 13f, FontWeight.Black, Bz.ink)
+                    }
+                }
             }
         }
+
         Spacer(Modifier.height(s(14f)))
         if (msg != null) {
             BzText(msg!!, 10.5f, FontWeight.Bold, Color(0xFFE9A07A), align = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-            Spacer(Modifier.height(s(10f)))
         }
-        BzText(
-            "أول مرة؟ اكتب مفتاحًا من عندك (٦ حروف على الأقل) واضغط إنشاء مفتاح، وهو اللي هتفتح بيه بعد كده.",
-            9.5f, FontWeight.Normal, Color(0xFFCBB89E), align = TextAlign.Center, maxLines = 4, lineHeight = 15f,
-            modifier = Modifier.fillMaxWidth()
-        )
-        Spacer(Modifier.height(s(10f)))
-        Box(
-            Modifier.fillMaxWidth().height(s(44f)).clickable {
-                if (!busy && key.length >= 6) {
-                    busy = true
-                    msg = null
-                    scope.launch {
-                        val t = runCatching { Repo.adminBootstrap(key) }.getOrNull()
-                        if (t != null) onDone(t) else msg = "المفتاح موجود بالفعل — اكتبه في خانة الدخول"
-                        busy = false
-                    }
-                }
-            },
-            contentAlignment = Alignment.Center
-        ) {
-            BzText("إنشاء مفتاح جديد", 11.5f, FontWeight.Black, Bz.gold)
-        }
-        Spacer(Modifier.height(s(30f)))
+        Spacer(Modifier.height(s(20f)))
     }
 }
 
-fun todayAr(): String {
-    val f = SimpleDateFormat("d MMMM", Locale("ar"))
-    return ar(f.format(Date()))
+private fun recoveryCode(): String {
+    val chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+    fun part(): String = (1..4).map { chars[(Math.random() * chars.length).toInt()] }.joinToString("")
+    return part() + "-" + part() + "-" + part()
 }
 
 @Composable
@@ -678,7 +802,47 @@ fun AdminAccount(onLogout: () -> Unit) {
             }
         }
         Spacer(Modifier.height(s(14f)))
+        var changeOpen by remember { mutableStateOf(false) }
+        var oldKey by remember { mutableStateOf("") }
+        var freshKey by remember { mutableStateOf("") }
+        var changeMsg by remember { mutableStateOf<String?>(null) }
+        val cscope = rememberCoroutineScope()
         AccountRow("تحديث البيانات", "الآن", { Admin.load(actx) })
+        AccountRow("تغيير مفتاح الدخول", if (changeOpen) "إخفاء" else "تغيير", { changeOpen = !changeOpen; changeMsg = null })
+        if (changeOpen) {
+            Spacer(Modifier.height(s(8f)))
+            Field("المفتاح الحالي", oldKey, { oldKey = it }, secret = true)
+            Spacer(Modifier.height(s(8f)))
+            Field("المفتاح الجديد", freshKey, { freshKey = it }, secret = true)
+            Spacer(Modifier.height(s(10f)))
+            Bronze(
+                Modifier.fillMaxWidth().height(s(46f)).clickable {
+                    if (oldKey.length >= 6 && freshKey.length >= 6) {
+                        cscope.launch {
+                            val t = runCatching { Repo.adminChangeKey(oldKey, freshKey) }.getOrNull()
+                            if (t != null) {
+                                Admin.token = t
+                                actx.getSharedPreferences("mas_admin", android.content.Context.MODE_PRIVATE)
+                                    .edit().putString("admin_token", t).apply()
+                                changeMsg = "المفتاح اتغيّر"
+                                oldKey = ""; freshKey = ""
+                            } else {
+                                changeMsg = "المفتاح الحالي مش صح"
+                            }
+                        }
+                    }
+                },
+                radius = 12f
+            ) {
+                Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                    BzText("حفظ المفتاح الجديد", 11.5f, FontWeight.Black, Bz.ink)
+                }
+            }
+            if (changeMsg != null) {
+                Spacer(Modifier.height(s(8f)))
+                BzText(changeMsg!!, 10f, FontWeight.Bold, Color(0xFFE9A07A), align = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            }
+        }
         AccountRow("تسجيل الخروج", "", onLogout)
         Spacer(Modifier.height(s(24f)))
     }

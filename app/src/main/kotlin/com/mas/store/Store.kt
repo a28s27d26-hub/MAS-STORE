@@ -31,9 +31,15 @@ object Store {
         if (ctx != null) return
         ctx = c.applicationContext
         val p = prefs(c)
-        deviceId = p.getString("device_id", null) ?: UUID.randomUUID().toString().also {
+        // ANDROID_ID is stable for this app on this device and survives uninstall,
+        // so reinstalling the same app on the same phone does not count as a new download.
+        val androidId = runCatching {
+            android.provider.Settings.Secure.getString(c.contentResolver, android.provider.Settings.Secure.ANDROID_ID)
+        }.getOrNull()
+        deviceId = if (!androidId.isNullOrBlank() && androidId != "9774d56d682e549c") "a-" + androidId
+        else (p.getString("device_id", null) ?: UUID.randomUUID().toString().also {
             p.edit().putString("device_id", it).apply()
-        }
+        })
         Notify.ensureChannel(c)
         refresh()
         if (!polling) {

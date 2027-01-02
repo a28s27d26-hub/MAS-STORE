@@ -274,6 +274,22 @@ fun BzIcon(kind: String, sz: Float, color: Color, modifier: Modifier = Modifier,
                 drawLine(color, Offset(w * 0.26f, h * 0.26f), Offset(w * 0.74f, h * 0.74f), w * 0.1f, StrokeCap.Round)
                 drawLine(color, Offset(w * 0.74f, h * 0.26f), Offset(w * 0.26f, h * 0.74f), w * 0.1f, StrokeCap.Round)
             }
+            "eye" -> {
+                drawPath(p {
+                    moveTo(w * 0.1f, h * 0.5f)
+                    cubicTo(w * 0.28f, h * 0.22f, w * 0.72f, h * 0.22f, w * 0.9f, h * 0.5f)
+                    cubicTo(w * 0.72f, h * 0.78f, w * 0.28f, h * 0.78f, w * 0.1f, h * 0.5f)
+                    close()
+                }, color, style = stroke)
+                drawCircle(color, radius = w * 0.13f, center = Offset(w * 0.5f, h * 0.5f), style = stroke)
+            }
+            "eyeoff" -> {
+                drawPath(p {
+                    moveTo(w * 0.1f, h * 0.5f)
+                    cubicTo(w * 0.28f, h * 0.26f, w * 0.72f, h * 0.26f, w * 0.9f, h * 0.5f)
+                }, color, style = stroke)
+                drawLine(color, Offset(w * 0.2f, h * 0.78f), Offset(w * 0.8f, h * 0.22f), w * 0.095f, StrokeCap.Round)
+            }
             "back" -> drawPath(p {
                 moveTo(w * 0.62f, h * 0.2f); lineTo(w * 0.32f, h * 0.5f); lineTo(w * 0.62f, h * 0.8f)
             }, color, style = stroke)

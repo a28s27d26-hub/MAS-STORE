@@ -174,6 +174,14 @@ object Repo {
         Net.rpc("register_download", args)
     }
 
+    fun registerDownloadById(appId: String, device: String, versionCode: Int) {
+        val args = JSONObject()
+        args.put("p_app", appId)
+        args.put("p_device", device)
+        args.put("p_version", versionCode)
+        Net.rpc("register_download", args)
+    }
+
     fun developerRequest(name: String, contact: String, idea: String): Boolean {
         val args = JSONObject()
         args.put("p_name", name)
@@ -189,10 +197,27 @@ object Repo {
         return if (raw.isBlank() || raw == "null") null else raw
     }
 
-    fun adminBootstrap(key: String): String? {
-        val args = JSONObject(); args.put("p_key", key)
+    fun adminBootstrap(key: String, recovery: String): String? {
+        val args = JSONObject(); args.put("p_key", key); args.put("p_recovery", recovery)
         val raw = Net.rpc("admin_bootstrap", args).trim().trim('"')
         return if (raw.isBlank() || raw == "null") null else raw
+    }
+
+    fun adminResetKey(recovery: String, newKey: String): String? {
+        val args = JSONObject(); args.put("p_recovery", recovery); args.put("p_new_key", newKey)
+        val raw = Net.rpc("admin_reset_key", args).trim().trim('"')
+        return if (raw.isBlank() || raw == "null") null else raw
+    }
+
+    fun adminChangeKey(old: String, newKey: String): String? {
+        val args = JSONObject(); args.put("p_old", old); args.put("p_new", newKey)
+        val raw = Net.rpc("admin_change_key", args).trim().trim('"')
+        return if (raw.isBlank() || raw == "null") null else raw
+    }
+
+    fun adminHasKey(): Boolean {
+        val raw = Net.rpc("admin_has_key", JSONObject()).trim()
+        return raw == "true"
     }
 
     fun adminApps(token: String): List<App> {

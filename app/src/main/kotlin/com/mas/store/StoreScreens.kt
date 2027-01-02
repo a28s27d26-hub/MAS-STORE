@@ -75,7 +75,7 @@ fun StoreApp(route: androidx.compose.runtime.MutableState<Route>) {
             }
         )
     }
-    var detail by remember { mutableStateOf(if (first.open == "detail" || first.open == "viewer") first.app else null) }
+    var detail by remember { mutableStateOf(if (first.open == "detail" || first.open == "viewer" || first.open == "permission") first.app else null) }
     var viewerFirst by remember { mutableStateOf(first.open == "viewer") }
     var notifs by remember { mutableStateOf(first.open == "notifications") }
     var updatesOnly by remember { mutableStateOf(first.open == "updates") }
@@ -85,6 +85,7 @@ fun StoreApp(route: androidx.compose.runtime.MutableState<Route>) {
         when (r.open) {
             "detail" -> { detail = r.app; viewerFirst = false; updatesOnly = false; notifs = false }
             "viewer" -> { detail = r.app; viewerFirst = true; updatesOnly = false; notifs = false }
+            "permission" -> { detail = r.app; viewerFirst = false; updatesOnly = false; notifs = false }
             "updates" -> { updatesOnly = true; notifs = false; detail = null }
             "notifications" -> { notifs = true; updatesOnly = false; detail = null }
             "search" -> { tab = 1; detail = null; updatesOnly = false; notifs = false }

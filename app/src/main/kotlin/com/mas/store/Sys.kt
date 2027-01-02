@@ -1,6 +1,7 @@
 package com.mas.store
 
 import android.app.Notification
+import android.app.Service
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -31,11 +32,11 @@ data class Dl(val progress: Float, val state: String, val message: String = "")
 
 object Downloads {
     val map = mutableStateMapOf<String, Dl>()
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val cancelFlags = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
 
     fun isBusy(id: String): Boolean {
         val d = map[id] ?: return false
-        return d.state == "downloading" || d.state == "installing"
+        return d.state == "downloading" || d.state == "installing" || d.state == "waiting"
     }
 
     fun start(ctx: Context, app: App) {
@@ -44,14 +45,167 @@ object Downloads {
             map[app.id] = Dl(0f, "error", "لا يوجد ملف للتطبيق")
             return
         }
-        map[app.id] = Dl(0f, "downloading")
-        scope.launch {
+        cancelFlags.remove(app.id)
+        map[app.id] = Dl(0f, "waiting")
+        val i = Intent(ctx, DownloadService::class.java).apply {
+            action = DownloadService.ACTION_START
+            putExtra("id", app.id)
+            putExtra("name", app.name)
+            putExtra("url", app.apkUrl)
+            putExtra("pkg", app.pkg)
+            putExtra("version", app.versionCode)
+        }
+        runCatching { androidx.core.content.ContextCompat.startForegroundService(ctx, i) }
+            .onFailure { map[app.id] = Dl(0f, "error", "تعذر بدء التحميل") }
+    }
+
+    fun cancel(ctx: Context, id: String) {
+        cancelFlags[id] = true
+        runCatching {
+            ctx.startService(Intent(ctx, DownloadService::class.java).apply {
+                action = DownloadService.ACTION_CANCEL
+                putExtra("id", id)
+            })
+        }
+        map[id] = Dl(0f, "idle", "تم إلغاء التحميل")
+    }
+
+    fun isCancelled(id: String): Boolean = cancelFlags[id] == true
+
+    fun clearFlag(id: String) { cancelFlags.remove(id) }
+
+    /** Starts the system package installer for a downloaded apk, and says why when it cannot. */
+    fun install(ctx: Context, id: String, name: String, file: File): Boolean {
+        if (Build.VERSION.SDK_INT >= 26 && !ctx.packageManager.canRequestPackageInstalls()) {
+            map[id] = Dl(1f, "need_permission", "اسمح للمتجر بتثبيت التطبيقات")
+            Notify.installBlocked(ctx, name, id)
+            return false
+        }
+        val uri = runCatching {
+            androidx.core.content.FileProvider.getUriForFile(ctx, ctx.packageName + ".files", file)
+        }.getOrNull()
+        if (uri == null) {
+            map[id] = Dl(0f, "error", "تعذر تجهيز الملف للتثبيت")
+            return false
+        }
+        val i = Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(uri, "application/vnd.android.package-archive")
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        map[id] = Dl(1f, "installing")
+        val started = runCatching { ctx.startActivity(i) }.isSuccess
+        if (!started) Notify.installReady(ctx, name, i, id)
+        return true
+    }
+
+    fun openInstallSettings(ctx: Context) {
+        runCatching {
+            val i = Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES)
+                .setData(android.net.Uri.parse("package:" + ctx.packageName))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            ctx.startActivity(i)
+        }
+    }
+}
+
+/** Downloads one app at a time in the foreground, with a real progress notification and a cancel button. */
+class DownloadService : Service() {
+    companion object {
+        const val ACTION_START = "com.mas.store.dl.START"
+        const val ACTION_CANCEL = "com.mas.store.dl.CANCEL"
+        const val CHANNEL = "mas_downloads"
+        private const val NOTIF_ID = 4200
+        private const val READY_ID = 4201
+    }
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var job: kotlinx.coroutines.Job? = null
+    private var current: String? = null
+    private var currentName: String = ""
+    private var pending: ArrayDeque<Intent> = ArrayDeque()
+
+    override fun onBind(intent: Intent?): android.os.IBinder? = null
+
+    override fun onCreate() {
+        super.onCreate()
+        ensureChannel()
+    }
+
+    private fun ensureChannel() {
+        if (Build.VERSION.SDK_INT < 26) return
+        val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (nm.getNotificationChannel(CHANNEL) != null) return
+        val ch = NotificationChannel(CHANNEL, "تنزيلات المتجر", NotificationManager.IMPORTANCE_LOW)
+        ch.description = "تقدم تنزيل التطبيقات"
+        ch.setShowBadge(false)
+        nm.createNotificationChannel(ch)
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        when (intent?.action) {
+            ACTION_START -> {
+                if (current == null && job == null) {
+                    startForeground(NOTIF_ID, build(intent.getStringExtra("id") ?: "", intent.getStringExtra("name") ?: "", 0f, "في انتظار التحميل"))
+                    run(intent)
+                } else {
+                    pending.addLast(intent)
+                }
+            }
+            ACTION_CANCEL -> {
+                val id = intent.getStringExtra("id") ?: ""
+                if (id == current) {
+                    Downloads.cancel(this, id)
+                    job?.cancel()
+                }
+            }
+        }
+        return START_NOT_STICKY
+    }
+
+    private fun build(id: String, name: String, p: Float, text: String): Notification {
+        val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, CHANNEL) else @Suppress("DEPRECATION") Notification.Builder(this)
+        b.setSmallIcon(R.drawable.ic_stat_masa)
+            .setContentTitle(name)
+            .setContentText(text)
+            .setOnlyAlertOnce(true)
+            .setOngoing(true)
+            .setProgress(100, (p * 100).toInt().coerceIn(0, 100), false)
+            .setContentIntent(
+                PendingIntent.getActivity(
+                    this, 90, Intent(this, MainActivity::class.java).apply { putExtra("open", "downloads") },
+                    if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT else PendingIntent.FLAG_UPDATE_CURRENT
+                )
+            )
+        val cancel = PendingIntent.getService(
+            this, id.hashCode(), Intent(this, DownloadService::class.java).apply {
+                action = ACTION_CANCEL
+                putExtra("id", id)
+            },
+            if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT else PendingIntent.FLAG_UPDATE_CURRENT
+        )
+        @Suppress("DEPRECATION") b.addAction(Notification.Action.Builder(R.drawable.ic_stat_masa, "إلغاء", cancel).build())
+        val n = b.build()
+        runCatching { nm.notify(NOTIF_ID, n) }
+        return n
+    }
+
+    private fun run(intent: Intent) {
+        val id = intent.getStringExtra("id") ?: return
+        val name = intent.getStringExtra("name") ?: "التطبيق"
+        val url = intent.getStringExtra("url") ?: ""
+        val pkg = intent.getStringExtra("pkg") ?: ""
+        current = id
+        currentName = name
+        job = scope.launch {
             try {
-                val dir = File(ctx.filesDir, "apk")
+                Downloads.map[id] = Dl(0f, "downloading")
+                build(id, name, 0f, "٠٪")
+                val dir = File(filesDir, "apk")
                 dir.mkdirs()
-                val file = File(dir, app.id + ".apk")
+                val file = File(dir, id + ".apk")
                 if (file.exists()) file.delete()
-                val c = (URL(app.apkUrl).openConnection() as HttpURLConnection).apply {
+                val c = (URL(url).openConnection() as HttpURLConnection).apply {
                     connectTimeout = 20000
                     readTimeout = 60000
                     instanceFollowRedirects = true
@@ -61,80 +215,68 @@ object Downloads {
                 c.connect()
                 if (c.responseCode !in 200..299) throw RuntimeException("HTTP " + c.responseCode)
                 val total = c.contentLength.toLong()
+                var lastNotif = 0L
                 c.inputStream.use { input ->
                     file.outputStream().use { out ->
                         val buf = ByteArray(128 * 1024)
                         var done = 0L
                         while (true) {
+                            if (Downloads.isCancelled(id)) throw RuntimeException("cancelled")
                             val r = input.read(buf)
                             if (r <= 0) break
                             out.write(buf, 0, r)
                             done += r
                             if (total > 0) {
                                 val p = done.toFloat() / total.toFloat()
-                                withContext(Dispatchers.Main) { map[app.id] = Dl(p, "downloading") }
+                                withContext(Dispatchers.Main) { Downloads.map[id] = Dl(p, "downloading") }
+                                val now = System.currentTimeMillis()
+                                if (now - lastNotif > 700) {
+                                    lastNotif = now
+                                    build(id, name, p, ar((p * 100).toInt()) + "٪ · " + sizeEn(done) + " من " + sizeEn(total))
+                                }
                             }
                         }
                     }
                 }
-                withContext(Dispatchers.Main) { map[app.id] = Dl(1f, "installing") }
-                runCatching { Repo.registerDownload(app, Store.deviceId) }
-                install(ctx, app, file)
+                if (Downloads.isCancelled(id)) throw RuntimeException("cancelled")
+                withContext(Dispatchers.Main) { Downloads.map[id] = Dl(1f, "installing") }
+                build(id, name, 1f, "جارٍ فتح المثبّت…")
+                runCatching { Repo.registerDownloadById(id, Store.deviceId, intent.getIntExtra("version", 0)) }
+                withContext(Dispatchers.Main) { Downloads.install(this@DownloadService, id, name, file) }
             } catch (e: Exception) {
-                withContext(Dispatchers.Main) { map[app.id] = Dl(0f, "error", e.message ?: "فشل التحميل") }
+                val cancelled = Downloads.isCancelled(id) || (e.message ?: "") == "cancelled"
+                withContext(Dispatchers.Main) {
+                    Downloads.map[id] = if (cancelled) Dl(0f, "idle", "تم إلغاء التحميل")
+                    else Dl(0f, "error", e.message ?: "فشل التحميل")
+                }
+                Downloads.clearFlag(id)
+                runCatching {
+                    val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                    nm.cancel(NOTIF_ID)
+                }
+            } finally {
+                current = null
+                job = null
+                next()
             }
         }
     }
 
-    suspend fun install(ctx: Context, app: App, file: File) {
-        val pi = ctx.packageManager.packageInstaller
-        val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
-        params.setAppPackageName(app.pkg)
-        val sessionId = pi.createSession(params)
-        val session = pi.openSession(sessionId)
-        try {
-            session.openWrite("base.apk", 0, file.length()).use { out ->
-                file.inputStream().use { it.copyTo(out) }
-                session.fsync(out)
+    private fun next() {
+        val n = pending.removeFirstOrNull()
+        if (n == null) {
+            runCatching {
+                if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE) else @Suppress("DEPRECATION") stopForeground(true)
             }
-            val intent = Intent(ctx, InstallReceiver::class.java)
-            intent.putExtra("appId", app.id)
-            intent.putExtra("appName", app.name)
-            val flags = if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-            else PendingIntent.FLAG_UPDATE_CURRENT
-            val pi2 = PendingIntent.getBroadcast(ctx, sessionId, intent, flags)
-            session.commit(pi2.intentSender)
-        } catch (e: Exception) {
-            withContext(Dispatchers.Main) { map[app.id] = Dl(0f, "error", e.message ?: "تعذر التثبيت") }
-        } finally {
-            session.close()
-        }
-    }
-}
-
-class InstallReceiver : BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: Intent) {
-        val id = intent.getStringExtra("appId") ?: return
-        val name = intent.getStringExtra("appName") ?: "التطبيق"
-        val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)
-        if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
-            @Suppress("DEPRECATION")
-            val confirm = intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)
-            if (confirm != null) {
-                confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                runCatching { context.startActivity(confirm) }
-            }
-            Downloads.map[id] = Dl(1f, "installing")
-            return
-        }
-        if (status == PackageInstaller.STATUS_SUCCESS) {
-            Downloads.map[id] = Dl(1f, "done")
-            Notify.installed(context, name)
-            Store.refresh()
+            stopSelf()
         } else {
-            val msg = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: "تم الإلغاء"
-            Downloads.map[id] = Dl(0f, "error", msg)
+            run(n)
         }
+    }
+
+    override fun onDestroy() {
+        job?.cancel()
+        super.onDestroy()
     }
 }
 
@@ -232,6 +374,44 @@ object Notify {
             post(c, UPDATE_ID, title, names, "updates")
         }
         p.edit().putInt("last_update_count", upd.size).apply()
+    }
+
+    fun installBlocked(c: Context, name: String, appId: String) {
+        val nm = c.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(c, CHANNEL) else @Suppress("DEPRECATION") Notification.Builder(c)
+        val i = Intent(c, MainActivity::class.java).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            putExtra("open", "permission")
+            putExtra("app", appId)
+        }
+        val pi = PendingIntent.getActivity(
+            c, 4310, i,
+            if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT else PendingIntent.FLAG_UPDATE_CURRENT
+        )
+        val n = b.setSmallIcon(R.drawable.ic_stat_masa)
+            .setContentTitle("محتاج إذن التثبيت")
+            .setContentText("اسمح للمتجر بتثبيت " + name + " — اضغط هنا")
+            .setStyle(Notification.BigTextStyle().bigText("اسمح للمتجر بتثبيت " + name + " من إعدادات الجهاز، وبعدها التثبيت هيكمل لوحده."))
+            .setAutoCancel(true)
+            .setContentIntent(pi)
+            .build()
+        runCatching { nm.notify(4310, n) }
+    }
+
+    fun installReady(c: Context, name: String, view: Intent, appId: String) {
+        val nm = c.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(c, CHANNEL) else @Suppress("DEPRECATION") Notification.Builder(c)
+        val pi = PendingIntent.getActivity(
+            c, 4311, view,
+            if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT else PendingIntent.FLAG_UPDATE_CURRENT
+        )
+        val n = b.setSmallIcon(R.drawable.ic_stat_masa)
+            .setContentTitle("اضغط لتثبيت " + name)
+            .setContentText("التحميل خلص — اضغط هنا لبدء التثبيت")
+            .setAutoCancel(true)
+            .setContentIntent(pi)
+            .build()
+        runCatching { nm.notify(4311, n) }
     }
 
     fun clearUpdates(c: Context) {
