@@ -250,6 +250,17 @@ APP_ID=$(curl -sS "$SUPABASE_URL/rest/v1/apps?select=id&published=eq.true&limit=
 adb shell am start -n com.mas.store/.MainActivity --es open detail --es app "$APP_ID" >/dev/null 2>&1
 sleep 6
 shot 11-detail-dark
+# the install button on the app page: idle, then the widened water fill, then tap to install
+adb shell appops set com.mas.store REQUEST_INSTALL_PACKAGES allow >/dev/null 2>&1 || true
+tap_text "تثبيت" || adb shell input tap 940 690
+sleep 2
+shot 11b-detail-downloading
+for i in 1 2 3 4 5 6; do
+  sleep 6
+  dump_ui
+  if grep -q "اضغط للتثبيت" /tmp/ui.xml; then echo "ready state after $i"; break; fi
+done
+shot 11c-detail-ready
 adb shell am start -n com.mas.store/.MainActivity --es open downloads >/dev/null 2>&1
 sleep 5
 shot 12-downloads
