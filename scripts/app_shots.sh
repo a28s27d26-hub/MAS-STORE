@@ -29,8 +29,45 @@ case "$APP" in
     URL="https://github.com/mas2026zoom-dotcom/-/releases/download/v3.2.5/al-salah-3.2.5.apk"
     ;;
   masareef)
-    PKG=com.instinct.bitaqat
-    URL="$SUPABASE_URL/storage/v1/object/public/store/apk/almasareef-1.2.7.apk"
+    adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+    sleep 12
+    shot app-masareef-1
+    # focus the name field (tap twice: the WebView needs the second one to raise the keyboard)
+    adb shell input tap 540 870 >/dev/null 2>&1
+    sleep 2
+    adb shell input tap 540 870 >/dev/null 2>&1
+    sleep 3
+    adb shell input keyboard text "Mohamed" >/dev/null 2>&1 || adb shell input text "Mohamed" >/dev/null 2>&1
+    sleep 3
+    shot app-masareef-2
+    adb shell input keyevent 111 >/dev/null 2>&1
+    sleep 2
+    adb shell input tap 540 1080 >/dev/null 2>&1
+    sleep 5
+    shot app-masareef-3
+    # second step: the monthly amount
+    adb shell input tap 540 606 >/dev/null 2>&1
+    sleep 2
+    adb shell input tap 540 606 >/dev/null 2>&1
+    sleep 3
+    adb shell input keyboard text "8000" >/dev/null 2>&1 || adb shell input text "8000" >/dev/null 2>&1
+    sleep 3
+    adb shell input keyevent 111 >/dev/null 2>&1
+    sleep 2
+    shot app-masareef-4
+    adb shell input tap 540 750 >/dev/null 2>&1
+    sleep 5
+    shot app-masareef-5
+    adb shell input tap 540 1080 >/dev/null 2>&1
+    sleep 4
+    shot app-masareef-6
+    n=7
+    for x in 340 550 750 930; do
+      adb shell input tap "$x" 2170 >/dev/null 2>&1
+      sleep 4
+      shot "app-masareef-$n"
+      n=$((n+1))
+    done
     ;;
   horror)
     PKG=com.mohamed.horrorhouse
