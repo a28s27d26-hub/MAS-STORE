@@ -55,69 +55,6 @@ shot 03c-viewer
 adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true
 sleep 3
 shot 03d-viewer-closed
-adb shell am start -n com.mas.store/.MainActivity --es open detail --es app "$APP_ID" >/dev/null 2>&1
-sleep 5
-adb shell input tap 540 2280 >/dev/null 2>&1
-sleep 4
-adb shell cmd statusbar expand-notifications >/dev/null 2>&1 || true
-sleep 4
-shot 15-download-notification
-adb shell cmd statusbar collapse >/dev/null 2>&1 || true
-sleep 8
-shot 03b-download-running
-sleep 12
-shot 16-after-download
-adb shell input swipe 540 1900 540 800 400 >/dev/null 2>&1
-sleep 3
-shot 04-app-detail-scroll
-
-adb shell am start -n com.mas.store/.MainActivity --es open account >/dev/null 2>&1
-sleep 5
-shot 10-account
-# the same row with notifications switched off
-adb shell am force-stop com.mas.store >/dev/null 2>&1 || true
-adb shell pm revoke com.mas.store android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
-sleep 2
-adb shell am start -n com.mas.store/.MainActivity --es open account >/dev/null 2>&1
-sleep 6
-shot 10b-account-notif-off
-# answer the permission dialog with «Don't allow», then show the row in its off state
-adb shell input tap 540 1434 >/dev/null 2>&1
-sleep 3
-shot 10c-account-notif-denied
-adb shell am force-stop com.mas.store >/dev/null 2>&1 || true
-adb shell pm grant com.mas.store android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
-sleep 1
-adb shell am start -n com.mas.store/.MainActivity --es open home >/dev/null 2>&1
-sleep 4
-
-# the admin key may have been cleared after the last delivery; recreate it before logging in
-curl -sS -X POST "$SUPABASE_URL/rest/v1/rpc/admin_bootstrap" \
-  -H "apikey: $SUPABASE_ANON" -H "Authorization: Bearer $SUPABASE_ANON" -H "Content-Type: application/json" \
-  -d "{\"p_key\":\"$ADMIN_KEY\",\"p_recovery\":\"ci-recovery-code-123456\"}" > /dev/null
-# the admin login screen, with something typed so the visible field shows
-adb shell pm clear com.mas.store.admin >/dev/null 2>&1 || true
-adb shell am start -n com.mas.store.admin/com.mas.store.MainActivity >/dev/null 2>&1
-sleep 6
-adb shell input tap 540 1434 >/dev/null 2>&1 || true
-sleep 3
-shot 14-admin-login
-adb shell input tap 540 880 >/dev/null 2>&1
-sleep 2
-adb shell input text "mas2027" >/dev/null 2>&1
-sleep 2
-shot 14b-admin-login-typed
-
-TOKEN=$(curl -sS -X POST "$SUPABASE_URL/rest/v1/rpc/admin_login" \
-  -H "apikey: $SUPABASE_ANON" -H "Authorization: Bearer $SUPABASE_ANON" -H "Content-Type: application/json" \
-  -d "{\"p_key\":\"$ADMIN_KEY\"}" | tr -d '"')
-echo "admin token length: ${#TOKEN}"
-adb shell input swipe 540 1900 540 900 400 >/dev/null 2>&1
-sleep 3
-shot 02-store-scroll
-adb shell input swipe 540 900 540 1900 400 >/dev/null 2>&1
-sleep 2
-
 adb shell am start -n com.mas.store/.MainActivity --es open updates >/dev/null 2>&1
 sleep 5
 shot 05-updates
@@ -216,6 +153,23 @@ cap_horror() {
   done
   adb shell am force-stop com.mohamed.horrorhouse >/dev/null 2>&1 || true
 }
+
+# the download flow goes last: this is the step that has been killing the emulator
+adb shell am start -n com.mas.store/.MainActivity --es open detail --es app "$APP_ID" >/dev/null 2>&1
+sleep 5
+adb shell input tap 540 2280 >/dev/null 2>&1
+sleep 3
+adb shell cmd statusbar expand-notifications >/dev/null 2>&1 || true
+sleep 4
+shot 15-download-notification
+adb shell cmd statusbar collapse >/dev/null 2>&1 || true
+sleep 12
+shot 03b-download-running
+sleep 10
+shot 16-after-download
+adb shell input swipe 540 1900 540 800 400 >/dev/null 2>&1
+sleep 3
+shot 04-app-detail-scroll
 
 # real update notification: install an older build of al-salah, let the store notice it
 if device_alive; then
