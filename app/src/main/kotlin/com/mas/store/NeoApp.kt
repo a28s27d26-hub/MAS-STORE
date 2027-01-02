@@ -136,7 +136,7 @@ fun NeoField(
                         onValueChange = { v -> onChange(if (numeric) v.filter { it.isDigit() } else v) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = if (numeric) KeyboardType.Number else keyboard),
-                        textStyle = TextStyle(color = Neo.text, fontSize = 14f, fontFamily = Cairo, lineHeight = 18.sp),
+                        textStyle = neoStyle(14f),
                         cursorBrush = SolidColor(Neo.accent),
                         visualTransformation = if (shown) VisualTransformation.None else PasswordVisualTransformation(),
                         modifier = Modifier.fillMaxWidth()

@@ -105,6 +105,10 @@ fun NText(
     )
 }
 
+/** The design's text style for editable fields. */
+fun neoStyle(size: Float, color: Color = Neo.text): TextStyle =
+    TextStyle(color = color, fontSize = size.sp, fontFamily = Cairo, lineHeight = (size * 1.3f).sp)
+
 /** A raised panel: the surface plus a soft light shadow up-left and a dark one down-right. */
 @Composable
 fun NeoPanel(
