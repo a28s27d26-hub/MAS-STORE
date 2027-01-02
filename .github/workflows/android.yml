@@ -131,16 +131,18 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          set -euo pipefail
+          set -uo pipefail
           TAG="v1.0.0"
           SHOTS=$(find shots -name '*.png' -size +0 | sort | tr '\n' ' ')
-          gh release delete "$TAG" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag >/dev/null 2>&1 || true
-          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" \
-            --title "MAS STORE 1.0.0 — برونز" \
-            --notes "متجر ماس ستور (برونز) — الإصدار 1.0.0
+          echo "screenshots to publish: $(echo $SHOTS | wc -w)"
+          if ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" \
+              --title "MAS STORE 1.0.0 — برونز" \
+              --notes "متجر ماس ستور (برونز) — الإصدار 1.0.0
 
           - MAS-STORE-1.0.0.apk — تطبيق المتجر
           - MAS-ADMIN-1.0.0.apk — تطبيق الأدمن
 
-          أندرويد 8 وأحدث. افتح الملف واسمح بالتثبيت من مصدر غير معروف." \
-            dist/MAS-STORE-1.0.0.apk dist/MAS-ADMIN-1.0.0.apk $SHOTS
+          أندرويد 8 وأحدث. افتح الملف واسمح بالتثبيت من مصدر غير معروف."
+          fi
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber dist/MAS-STORE-1.0.0.apk dist/MAS-ADMIN-1.0.0.apk $SHOTS

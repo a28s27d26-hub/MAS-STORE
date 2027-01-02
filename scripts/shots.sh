@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -uo pipefail
 mkdir -p shots
-adb() { timeout 120 command adb "$@"; }
+ADB_BIN=$(command -v adb || echo adb)
+adb() { timeout 150 "$ADB_BIN" "$@"; }
 device_alive() { adb devices 2>/dev/null | grep -q "emulator-5554"; }
 shot() { adb exec-out screencap -p > "shots/$1.png" 2>/dev/null || true; }
 
@@ -27,6 +28,10 @@ echo "installed store: $(adb shell dumpsys package com.mas.store | grep -m1 -E '
 echo "installed admin: $(adb shell dumpsys package com.mas.store.admin | grep -m1 -E 'versionName|versionCode')"
 echo "grant store: $(adb shell pm grant com.mas.store android.permission.POST_NOTIFICATIONS 2>&1)"
 echo "grant admin: $(adb shell pm grant com.mas.store.admin android.permission.POST_NOTIFICATIONS 2>&1)"
+if ! adb shell pm list packages 2>/dev/null | grep -q "package:com.mas.store"; then
+  echo "store app is not installed on the device, aborting the screenshot run"
+  exit 1
+fi
 echo "notif enabled: $(adb shell dumpsys notification --noredact | grep -m1 'com.mas.store' || echo none)"
 
 APP_ID=$(curl -sS "$SUPABASE_URL/rest/v1/apps?select=id&published=eq.true&limit=1" \
@@ -215,6 +220,7 @@ fi
 
 # publish the app screenshots into the store bucket
 for f in shots/app-*.png; do
+  [ -s "$f" ] || { echo "skipping empty $f"; continue; }
   name=$(basename "$f")
   curl -sS -X POST "$SUPABASE_URL/storage/v1/object/store/shots/$name" \
     -H "apikey: $SUPABASE_ANON" -H "Authorization: Bearer $SUPABASE_ANON" \
