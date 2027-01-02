@@ -160,7 +160,7 @@ private fun HeaderRow(onBell: () -> Unit) {
 
 @Composable
 private fun SearchRow(query: String, onChange: (String) -> Unit) {
-    NeoInset(Modifier.fillMaxWidth().height(46.dp), radius = 23f) {
+    NeoInset(Modifier.fillMaxWidth().height(44.dp), radius = 22f) {
         Row(Modifier.fillMaxSize().padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
             BzIcon("search", 16f, Neo.dim)
             Spacer(Modifier.width(12.dp))
@@ -184,8 +184,8 @@ private fun SearchRow(query: String, onChange: (String) -> Unit) {
 @Composable
 private fun CategorySegment(selected: Int, onSelect: (Int) -> Unit) {
     val labels = listOf(t("all"), t("games"), t("tools"), t("deen"))
-    NeoInset(Modifier.fillMaxWidth().height(46.dp), radius = 23f) {
-        Row(Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+    NeoInset(Modifier.fillMaxWidth().height(42.dp), radius = 21f) {
+        Row(Modifier.fillMaxSize().padding(horizontal = 5.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             labels.forEachIndexed { i, label ->
                 val on = i == selected
                 Box(Modifier.weight(1f).fillMaxHeight().padding(horizontal = 2.dp)) {
@@ -219,19 +219,19 @@ private fun SectionRow(title: String, action: String, onSeeAll: () -> Unit) {
 private fun HeroCard(app: App, onOpen: (String) -> Unit) {
     NeoPanel(Modifier.fillMaxWidth(), radius = 24f) {
         Row(
-            Modifier.fillMaxWidth().clickable { onOpen(app.id) }.padding(horizontal = 16.dp, vertical = 14.dp),
+            Modifier.fillMaxWidth().clickable { onOpen(app.id) }.padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            AppIconTile(app, 72f, 20f)
-            Spacer(Modifier.width(14.dp))
+            AppIconTile(app, 56f, 17f)
+            Spacer(Modifier.width(12.dp))
             // the text block hugs the icon with its lines centred, as in the mockup
             Column(Modifier.weight(1f, fill = false), horizontalAlignment = Alignment.CenterHorizontally) {
-                NText(t("featured"), 9f, Neo.accent, FontWeight.SemiBold, spacing = 0.3f)
-                Spacer(Modifier.height(6.dp))
-                NText(app.name, 18.5f, Neo.text, FontWeight.SemiBold)
-                Spacer(Modifier.height(6.dp))
+                NText(t("featured"), 9.5f, Neo.accent, FontWeight.SemiBold, spacing = 0.3f)
+                Spacer(Modifier.height(4.dp))
+                NText(app.name, 18f, Neo.text, FontWeight.SemiBold)
+                Spacer(Modifier.height(4.dp))
                 NText(app.description, 9.5f, Neo.dim, align = TextAlign.Center, maxLines = 2)
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(7.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     NText(sizeLabel(app.apkSize), 9.5f, Neo.text, FontWeight.SemiBold, maxLines = 1)
                     NText("  ·  " + countLabel(app.downloads) + " " + t("downloads_word") +
@@ -247,16 +247,16 @@ private fun HeroCard(app: App, onOpen: (String) -> Unit) {
 private fun AppRow(app: App, onOpen: (String) -> Unit, primary: Boolean = true, note: String? = null) {
     NeoPanel(Modifier.fillMaxWidth(), radius = 22f, level = 0.75f) {
         Row(
-            Modifier.fillMaxWidth().clickable { onOpen(app.id) }.padding(horizontal = 12.dp, vertical = 11.dp),
+            Modifier.fillMaxWidth().clickable { onOpen(app.id) }.padding(horizontal = 11.dp, vertical = 9.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            AppIconTile(app, 46f, 15f)
-            Spacer(Modifier.width(12.dp))
+            AppIconTile(app, 44f, 14f)
+            Spacer(Modifier.width(11.dp))
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
                 NText(app.name, 13f, Neo.text, FontWeight.SemiBold)
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(3.dp))
                 NText(note ?: app.description.take(28), 9f, Neo.dim, maxLines = 1)
-                Spacer(Modifier.height(5.dp))
+                Spacer(Modifier.height(4.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     NText(sizeLabel(app.apkSize), 9.5f, Neo.text, FontWeight.SemiBold, maxLines = 1)
                     NText("  ·  " + countLabel(app.downloads) + " " + t("downloads_word"), 9f, Neo.faint, maxLines = 1)
@@ -336,7 +336,7 @@ fun InstallButton(app: App, lead: Boolean = true, wide: Boolean = false) {
         return
     }
     val primary = st == State.INSTALL && lead
-    val mod = Modifier.width(68.dp).height(32.dp)
+    val mod = Modifier.width(if (wide) 68.dp else 60.dp).height(31.dp)
     val act = {
         when (st) {
             State.OPEN -> openApp(ctx, app.pkg)
