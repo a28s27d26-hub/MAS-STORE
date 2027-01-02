@@ -4,7 +4,17 @@ set -uo pipefail
 mkdir -p shots
 ADB_BIN=$(command -v adb || echo adb)
 adb() { timeout 120 "$ADB_BIN" "$@"; }
-shot() { adb exec-out screencap -p > "shots/$1.png" 2>/dev/null || true; }
+# a stuck system dialog (the launcher ANRs on this emulator) would sit on top of every screenshot
+clear_dialogs() {
+  adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 || true
+  dump_ui
+  if grep -q "isn't responding" /tmp/ui.xml; then
+    echo "dismissing a system dialog"
+    tap_text "Wait" || adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+    sleep 2
+  fi
+}
+shot() { clear_dialogs; adb exec-out screencap -p > "shots/$1.png" 2>/dev/null || true; }
 dump_ui() {
   adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
   adb shell cat /sdcard/ui.xml > /tmp/ui.xml 2>/dev/null || true
@@ -60,6 +70,8 @@ adb shell settings put global window_animation_scale 0 >/dev/null 2>&1 || true
 adb shell settings put global transition_animation_scale 0 >/dev/null 2>&1 || true
 adb shell settings put global animator_duration_scale 0 >/dev/null 2>&1 || true
 adb shell settings put secure show_ime_with_hard_keyboard 1 >/dev/null 2>&1 || true
+adb shell settings put global hide_error_dialogs 1 >/dev/null 2>&1 || true
+adb shell settings put secure anr_show_background 0 >/dev/null 2>&1 || true
 adb shell wm dismiss-keyguard >/dev/null 2>&1 || true
 sleep 10
 
@@ -174,9 +186,12 @@ adb shell am start -n com.mas.store/.MainActivity --es open account >/dev/null 2
 sleep 4
 tap_text "فاتح" || tap_text "Light" || echo "light switch not found"
 sleep 3
+adb shell am force-stop com.mas.store >/dev/null 2>&1
+adb shell am start -n com.mas.store/.MainActivity --es open account >/dev/null 2>&1
+sleep 5
 shot 07-account-light
 adb shell am start -n com.mas.store/.MainActivity --es open home >/dev/null 2>&1
-sleep 4
+sleep 5
 shot 08-home-light
 
 # English, by tapping the real switch
@@ -184,9 +199,12 @@ adb shell am start -n com.mas.store/.MainActivity --es open account >/dev/null 2
 sleep 4
 tap_text "إنجليزي" || tap_text "English" || echo "language switch not found"
 sleep 3
+adb shell am force-stop com.mas.store >/dev/null 2>&1
+adb shell am start -n com.mas.store/.MainActivity --es open account >/dev/null 2>&1
+sleep 5
 shot 09-account-light-en
 adb shell am start -n com.mas.store/.MainActivity --es open home >/dev/null 2>&1
-sleep 4
+sleep 5
 shot 10-home-light-en
 
 # back to Arabic and dark through the same switches

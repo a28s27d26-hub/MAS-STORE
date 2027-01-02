@@ -223,7 +223,7 @@ private fun HeroCard(app: App, onOpen: (String) -> Unit) {
                 Spacer(Modifier.height(6.dp))
                 NText(app.name, 20f, Neo.text, FontWeight.Bold)
                 Spacer(Modifier.height(6.dp))
-                NText(app.description.take(40), 10.5f, Neo.dim, align = TextAlign.End, maxLines = 2)
+                NText(app.description, 10.5f, Neo.dim, align = TextAlign.End, maxLines = 2)
                 Spacer(Modifier.height(10.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     NText(sizeLabel(app.apkSize), 10.5f, Neo.text, FontWeight.Bold, maxLines = 1)
