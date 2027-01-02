@@ -25,8 +25,8 @@ object Store {
     var refreshing by mutableStateOf(false)
     /** The store's own newest release, read from store_release; drives the self-update prompt. */
     var selfRelease by mutableStateOf<Release?>(null)
-    /** Screenshot hook: the next catalogue load behaves like a dead connection, once. */
-    var offlineOnce = false
+    /** Screenshot hook: until this instant every catalogue load behaves like a dead connection. */
+    var offlineUntil = 0L
     /** Screenshot hook: the update prompt is shown on demand. */
     var demoUpdate = false
 
@@ -62,12 +62,17 @@ object Store {
         }
     }
 
+    /** Holds every load until the offline window closes, then fails it: the UI shows its error. */
+    private fun offlineGate() {
+        if (offlineUntil <= 0L) return
+        val wait = offlineUntil - System.currentTimeMillis()
+        if (wait > 0) Thread.sleep(wait)
+        offlineUntil = 0L
+        throw java.io.IOException("offline")
+    }
+
     private fun fetch() {
-        if (offlineOnce) {
-            offlineOnce = false
-            Thread.sleep(12000)
-            throw java.io.IOException("offline")
-        }
+        offlineGate()
         val list = Repo.catalog()
         val c = ctx ?: return
         val inst = scanInstalled(c, list)
@@ -86,11 +91,7 @@ object Store {
         refreshing = true
         scope.launch {
             try {
-                if (offlineOnce) {
-                    offlineOnce = false
-                    Thread.sleep(12000)
-                    throw java.io.IOException("offline")
-                }
+                offlineGate()
                 val list = Repo.catalog()
                 val c = ctx
                 val inst = if (c != null) scanInstalled(c, list) else emptyMap()

@@ -37,8 +37,11 @@ for m in re.finditer(r'<node[^>]*>',x):
         a,bb,c,dd=map(int,b.groups())
         area=(c-a)*(dd-bb)
         # the tightest node is the label itself, not a container that happens to include it
-        if best is None or area<best[0]: best=(area,(a+c)//2,(bb+dd)//2)
-if best: print(best[1],best[2])
+        if best is None or area<best[0]: best=(area,(a+c)//2,(bb+dd)//2,bb,dd)
+if best:
+    # tap a little under the top edge: a label node can be taller than the control it sits in
+    area, cx, cy, top, bottom = best
+    print(cx, top + max(6, min(28, (bottom - top) // 3)))
 else: print('')
 PYX
 )

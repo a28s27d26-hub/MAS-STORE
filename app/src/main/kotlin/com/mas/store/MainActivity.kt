@@ -28,7 +28,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         Prefs.load(this)
         // screenshot hook: this launch behaves like a dead connection until the first load fails
-        if (intent?.getStringExtra("offline") != null) Store.offlineOnce = true
+        if (intent?.getStringExtra("offline") != null) Store.offlineUntil = System.currentTimeMillis() + 12000
         // Only the store app watches the catalogue; the admin app must not post store notifications.
         if (!BuildConfig.IS_ADMIN) {
             Store.boot(this)
@@ -79,7 +79,7 @@ class MainActivity : ComponentActivity() {
             Notify.test(this)
         }
         applyHooks(intent)
-        if (intent?.getStringExtra("offline") != null) Store.offlineOnce = true
+        if (intent?.getStringExtra("offline") != null) Store.offlineUntil = System.currentTimeMillis() + 12000
         route.value = parse(intent)
     }
 
