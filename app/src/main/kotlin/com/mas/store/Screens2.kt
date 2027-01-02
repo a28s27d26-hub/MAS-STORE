@@ -347,13 +347,20 @@ fun SearchScreen(onOpen: (String) -> Unit) {
             Row(Modifier.fillMaxSize().padding(horizontal = s(14f)), verticalAlignment = Alignment.CenterVertically) {
                 BzIcon("search", 16f, Color(0xFFD9C8AF))
                 Spacer(Modifier.width(s(10f)))
-                Box(Modifier.weight(1f)) {
-                    if (q.isEmpty()) BzText("ابحث عن تطبيق أو لعبة", 11.5f, FontWeight.Normal, Color(0xFFB9A489))
+                Box(Modifier.weight(1f).fillMaxHeight()) {
+                    if (q.isEmpty()) {
+                        BzText(
+                            "ابحث عن تطبيق أو لعبة", 11.5f, FontWeight.Normal, Color(0xFFB9A489),
+                            modifier = Modifier.align(Alignment.CenterStart)
+                        )
+                    }
                     BasicTextField(
                         value = q,
                         onValueChange = { q = it },
                         singleLine = true,
-                        textStyle = TextStyle(color = Bz.text, fontSize = ts(11.5f), fontFamily = Cairo)
+                        textStyle = TextStyle(color = Bz.text, fontSize = ts(11.5f), fontFamily = Cairo),
+                        cursorBrush = androidx.compose.ui.graphics.SolidColor(Bz.gold),
+                        modifier = Modifier.fillMaxSize()
                     )
                 }
             }
@@ -533,33 +540,37 @@ fun Field(
     value: String,
     onChange: (String) -> Unit,
     single: Boolean = true,
-    height: Float = 46f,
+    height: Float = 54f,
     secret: Boolean = false
 ) {
-    var shown by remember { mutableStateOf(!secret) }
+    var shown by remember { mutableStateOf(true) }   // visible while typing; the eye hides it
     Glass(Modifier.fillMaxWidth().height(s(height)), radius = 14f) {
-        Row(
-            Modifier.padding(horizontal = s(14f), vertical = s(9f)).fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
+        Box(
+            Modifier
+                .fillMaxSize()
+                .padding(start = s(14f), end = s(if (secret) 44f else 14f), top = s(7f), bottom = s(7f))
         ) {
-            Column(Modifier.weight(1f)) {
-                BzText(label, 8f, FontWeight.Black, Color(0xFFB9A489), letterSpacing = 1.4f)
-                BasicTextField(
-                    value = value,
-                    onValueChange = onChange,
-                    singleLine = single,
-                    textStyle = TextStyle(color = Bz.text, fontSize = ts(11.5f), fontFamily = Cairo),
-                    visualTransformation = if (shown) androidx.compose.ui.text.input.VisualTransformation.None
-                    else androidx.compose.ui.text.input.PasswordVisualTransformation(),
-                    modifier = Modifier.fillMaxWidth()
-                )
+            Column(Modifier.fillMaxSize()) {
+                BzText(label, 7.5f, FontWeight.Black, Color(0xFFB9A489), letterSpacing = 1.4f)
+                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                    BasicTextField(
+                        value = value,
+                        onValueChange = onChange,
+                        singleLine = single,
+                        textStyle = TextStyle(color = Bz.text, fontSize = ts(11.5f), fontFamily = Cairo),
+                        cursorBrush = androidx.compose.ui.graphics.SolidColor(Bz.gold),
+                        visualTransformation = if (shown) androidx.compose.ui.text.input.VisualTransformation.None
+                        else androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
             }
             if (secret) {
                 Box(
-                    Modifier.size(s(30f)).clickable { shown = !shown },
+                    Modifier.align(Alignment.CenterEnd).size(s(34f)).clickable { shown = !shown },
                     contentAlignment = Alignment.Center
                 ) {
-                    BzIcon(if (shown) "eye" else "eyeoff", 15f, Color(0xFFB9A489))
+                    BzIcon(if (shown) "eye" else "eyeoff", 16f, Color(0xFFB9A489))
                 }
             }
         }

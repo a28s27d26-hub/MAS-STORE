@@ -99,6 +99,13 @@ shot 05-updates
 adb shell am start -n com.mas.store/.MainActivity --es open search >/dev/null 2>&1
 sleep 5
 shot 06-search
+# typing in the search field
+adb shell input tap 540 318 >/dev/null 2>&1
+sleep 2
+adb shell input text "mas" >/dev/null 2>&1
+sleep 2
+echo "keyboard after typing in search: $(adb shell dumpsys input_method | grep -m1 -o 'mInputShown=[a-z]*')"
+shot 06b-search-typed
 adb shell am start -n com.mas.store/.MainActivity --es open developers >/dev/null 2>&1
 sleep 5
 shot 07-developers
@@ -115,11 +122,24 @@ sleep 6
 adb shell input tap 540 1434 >/dev/null 2>&1 || true
 sleep 3
 shot 14-admin-login
-adb shell input tap 540 880 >/dev/null 2>&1
+# type into the key field the way he does: tap it, then real keystrokes
+adb shell input tap 540 660 >/dev/null 2>&1
 sleep 2
 adb shell input text "mas2027" >/dev/null 2>&1
 sleep 2
+echo "keyboard after typing in the key field: $(adb shell dumpsys input_method | grep -m1 -o 'mInputShown=[a-z]*')"
 shot 14b-admin-login-typed
+adb shell input tap 125 660 >/dev/null 2>&1
+sleep 2
+shot 14c-admin-login-eye
+# and the new-key screen has to take typing too
+adb shell input tap 540 880 >/dev/null 2>&1
+sleep 3
+adb shell input tap 540 700 >/dev/null 2>&1
+sleep 2
+adb shell input text "NEWKEY123" >/dev/null 2>&1
+sleep 2
+shot 14d-admin-newkey-typed
 
 # the admin key may have been cleared after the last delivery; recreate it before logging in
 curl -sS -X POST "$SUPABASE_URL/rest/v1/rpc/admin_bootstrap" \
